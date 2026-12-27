@@ -616,7 +616,7 @@
       '<div class="field"><label class="field__label" for="bookContact">Phone or email</label>' +
       '<input class="field__control" id="bookContact" name="contact" type="text" autocomplete="email" required></div>' +
       "</div>" +
-      '<div class="field"><label class="field__label" for="bookNotes">Tech notes</label>' +
+      '<div class="field"><label class="field__label" for="bookNotes">Anything the nail tech should know?</label>' +
       '<textarea class="field__control" id="bookNotes" name="notes" rows="4" placeholder="Inspo, length, colours, anything Renee should know."></textarea></div>' +
       "</fieldset>" +
       '<fieldset class="book-step">' +
@@ -1395,6 +1395,7 @@
       socialLinks(studio, "icon-link--sm") +
       "</div>" +
       "</div>" +
+      /* The closing line sits on its own row, centered under the nav links. */
       (footer.note ? '<p class="footer__note">' + esc(footer.note) + "</p>" : "") +
       "</div>";
   }

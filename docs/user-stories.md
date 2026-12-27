@@ -126,7 +126,8 @@ and send Renee the request without leaving the page or opening an email app.
 - [x] Picking from the dropdown updates the selected set without the dropdown
       being rewritten under the visitor's own edit, and clearing it clears the
       selection. A plain `#contact` link keeps its native anchor behaviour.
-- [x] Tech notes field captures inspo, length, colour, and anything else.
+- [x] The notes field is labelled "Anything the nail tech should know?" and captures
+      inspo, length, colour, and anything else.
 - [x] Submit sends `fetch` POST JSON (studio, name, contact, date, dateLabel,
       time, whenLabel, set, price, deposit, notes, payment choice, honeypot,
       timestamp) to `booking.formEndpoint` in the background.

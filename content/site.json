@@ -37,7 +37,7 @@
     "eyebrow": "About me",
     "heading": "About Me",
     "paragraphs": [
-      "I'm Renee, and Impressed by Renee is my tiny studio for nails. Appointments are booked using the form in the contact page so there is no scheduling hassle. We bring your trap to life, we got birds in the kitchen."
+      "I'm Renee and Impressed by Renee is my tiny studio for nails. Appointments are booked using the form in the contact page so there is no scheduling hassle. We bring your trap to life, we got birds in the kitchen."
     ],
     "image": {
       "src": "public/nails3.jpg",
@@ -132,6 +132,6 @@
     "integrationNotes": "Never put Stripe secret keys in this file or in app.js. Zero-backend option: paste a Stripe Payment Link per service under links (https://buy.stripe.com/...). Tamper-proof option: point checkoutEndpoint at a tiny serverless function (Cloudflare Worker) that creates a Checkout Session with the secret key stored as a Worker secret and answers { url }."
   },
   "footer": {
-    "note": "ImpressedbyRenee is made in Muncie with love ❤️"
+    "note": "Made in Muncie with love ❤️"
   }
 }

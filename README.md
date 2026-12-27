@@ -67,7 +67,7 @@ Everything a non-technical owner would want to change lives in `content/site.jso
 | `gallery`  | The `Gallery` heading plus tiles: `src`, `alt`, `caption`, `tags`              |
 | `booking`  | Contact section: calendar rules, slot length, form endpoint, channels, copy   |
 | `payment`  | Pay Now config: `enabled`, `links`, `checkoutEndpoint`, labels, deposit split |
-| `footer`   | Closing line under the footer nav: `ImpressedbyRenee is made in Muncie with love ❤️` |
+| `footer`   | Centered closing line under the footer nav: `Made in Muncie with love ❤️`     |
 
 Prices are display strings (for example `"$65"`), so they read exactly the way the
 studio wants to advertise them. `services.items[].deposit` is the numeric deposit
@@ -102,7 +102,8 @@ There are no 24-hour times anywhere in the site: `app.js` parses and prints only
 The contact section renders five steps: a month calendar (past days and
 `booking.closedWeekdays` disabled, navigation capped at `booking.monthsAhead`),
 time-slot chips for the chosen day, a nail-set selector built from `services.items`,
-name / contact / tech notes, and the Pay Now / Pay on arrival choice.
+name / contact / notes ("Anything the nail tech should know?"), and the Pay Now / Pay on
+arrival choice.
 
 ### Click a service, land on that set
 
