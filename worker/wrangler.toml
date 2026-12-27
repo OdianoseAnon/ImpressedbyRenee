@@ -12,8 +12,11 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 
 [vars]
-# Comma-separated origins allowed to POST here, or "*" while testing.
-ALLOWED_ORIGIN = "https://impressedbyrenee.com,https://odianoseanon.github.io"
+# Comma-separated origins allowed to POST here (origins only, no paths). Any other
+# request — including one with no Origin header — gets 403, so a scripted POST
+# cannot fill the inbox. The localhost entries let a local preview test against
+# this deployed Worker; drop them at launch if you want the list strictly public.
+ALLOWED_ORIGIN = "https://impressedbyrenee.com,https://www.impressedbyrenee.com,https://faeprime.com,https://www.faeprime.com,https://odianoseanon.github.io,http://localhost:5173,http://127.0.0.1:5173"
 # Test recipient. Swap for the studio inbox once the domain and sender are verified.
 MAIL_TO = "ymmsw1@gmail.com"
 # Resend sandbox sender. It only delivers to the Resend account owner's own

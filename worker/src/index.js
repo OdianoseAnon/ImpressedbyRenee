@@ -11,13 +11,17 @@
  *   MAIL_FROM        verified Resend sender. Default: onboarding@resend.dev
  *                    (Resend's sandbox sender, which only reaches the Resend
  *                    account owner's own address — perfect while testing).
- *   ALLOWED_ORIGIN   comma-separated CORS origins, or "*" (default).
+ *   ALLOWED_ORIGIN   comma-separated site origins that may post, or "*" to
+ *                    disable the check. Unset also means open.
  * Secret (never committed):
  *   RESEND_API_KEY   set with `npx wrangler secret put RESEND_API_KEY`
  *
  * Routes:
- *   OPTIONS /  -> 204 with CORS headers
+ *   OPTIONS /  -> 204 with CORS headers (none echoed for an unlisted origin)
  *   POST    /  -> 200 { ok: true } once Resend accepts the message
+ *                 403 when ALLOWED_ORIGIN lists origins and the request comes
+ *                 from anywhere else, including with no Origin header at all,
+ *                 so a scripted POST cannot fill the studio inbox.
  */
 
 const DEFAULT_TO = "ymmsw1@gmail.com";
@@ -39,6 +43,10 @@ export default {
     }
     if (request.method !== "POST") {
       return json({ ok: false, error: "Use POST with a JSON booking body." }, 405, cors);
+    }
+
+    if (!originAllowed(env, origin)) {
+      return json({ ok: false, error: "Origin not allowed." }, 403, cors);
     }
 
     let raw;
@@ -171,25 +179,47 @@ function json(body, status, headers) {
   return new Response(JSON.stringify(body), { status: status, headers: merged });
 }
 
+/**
+ * The allowlist, normalised: lower-case origins with any trailing slash gone.
+ * An empty list means the check is off ("*" or unset), which keeps a throwaway
+ * local deploy with no ALLOWED_ORIGIN easy to point a preview at.
+ */
+function allowedOrigins(env) {
+  const configured = String(env.ALLOWED_ORIGIN == null ? "" : env.ALLOWED_ORIGIN).trim();
+  if (!configured || configured === "*") return [];
+  return configured
+    .split(",")
+    .map(function (value) {
+      return value.trim().replace(/\/+$/, "").toLowerCase();
+    })
+    .filter(Boolean);
+}
+
+/** True when the request's Origin is on the list, or when no list is set. */
+function originAllowed(env, origin) {
+  const list = allowedOrigins(env);
+  if (!list.length) return true;
+  const clean = String(origin || "")
+    .trim()
+    .replace(/\/+$/, "")
+    .toLowerCase();
+  return Boolean(clean) && list.indexOf(clean) !== -1;
+}
+
+/**
+ * CORS headers for an allowed origin. An unlisted origin gets no
+ * Access-Control-Allow-Origin at all, so a browser drops the response on top
+ * of the 403 the POST handler already returned.
+ */
 function corsHeaders(env, origin) {
-  const configured = String(env.ALLOWED_ORIGIN || "*").trim() || "*";
-  let allow = "*";
-  if (configured !== "*") {
-    const allowed = configured
-      .split(",")
-      .map(function (value) {
-        return value.trim();
-      })
-      .filter(Boolean);
-    allow = allowed.indexOf(origin) !== -1 ? origin : allowed[0] || "*";
-  }
-  return {
-    "Access-Control-Allow-Origin": allow,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Accept",
-    "Access-Control-Max-Age": "86400",
-    Vary: "Origin"
-  };
+  const list = allowedOrigins(env);
+  const headers = { Vary: "Origin" };
+  if (list.length && !originAllowed(env, origin)) return headers;
+  headers["Access-Control-Allow-Origin"] = list.length ? String(origin).trim() : "*";
+  headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+  headers["Access-Control-Allow-Headers"] = "Content-Type, Accept";
+  headers["Access-Control-Max-Age"] = "86400";
+  return headers;
 }
 
 /** Trims, strips control characters (newlines survive), and caps length. */

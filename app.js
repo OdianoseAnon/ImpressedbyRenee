@@ -15,7 +15,7 @@
   var state = {
     data: null,
     calendar: { year: 0, month: 0, selected: "", time: "" },
-    booking: { service: "" }
+    booking: { service: "", sending: false }
   };
 
   var DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -639,7 +639,7 @@
       "</fieldset>" +
       '<p class="hp" aria-hidden="true"><label for="bookCompany">Company</label>' +
       '<input id="bookCompany" name="company" type="text" tabindex="-1" autocomplete="off"></p>' +
-      '<p class="form-error" id="bookError" role="alert" hidden></p>' +
+      '<p class="form-error" id="bookError" role="alert" tabindex="-1" hidden></p>' +
       '<div class="book-panel__actions">' +
       '<button class="btn btn--primary" type="submit" id="bookSubmit">' +
       esc(booking.submitLabel || "Send booking request") +
@@ -923,6 +923,23 @@
     if (node) node.textContent = message || "";
   }
 
+  /**
+   * Locks the send button while a request is in flight: a double click or a
+   * second Enter posts once, and the button reads "Sending…" until the relay
+   * answers. The label comes back from booking.submitLabel, so the text still
+   * lives in content/site.json.
+   */
+  function setSending(form, sending) {
+    var button = form.querySelector("#bookSubmit");
+    form.setAttribute("aria-busy", sending ? "true" : "false");
+    if (!button) return;
+    button.disabled = Boolean(sending);
+    button.textContent = sending
+      ? "Sending…"
+      : (state.data && state.data.booking && state.data.booking.submitLabel) ||
+        "Send booking request";
+  }
+
   function focusField(field) {
     if (!field) return;
     var target = field;
@@ -941,7 +958,8 @@
       node.hidden = false;
     }
     if (field && field.setAttribute) field.setAttribute("aria-invalid", "true");
-    focusField(field);
+    /* A relay failure has no single field to blame, so the alert itself takes focus. */
+    focusField(field || node);
     showToast(message);
   }
 
@@ -957,6 +975,8 @@
   }
 
   function handleBookingSubmit(form) {
+    if (state.booking.sending) return;
+
     var data = state.data || {};
     var items = (data.services && data.services.items) || [];
     var serviceSelect = form.querySelector("#bookService");
@@ -1019,10 +1039,14 @@
       submittedAt: new Date().toISOString()
     };
 
+    state.booking.sending = true;
+    setSending(form, true);
     setStatus(form, "Sending your request…");
 
     dispatchBooking(payload)
       .then(function () {
+        state.booking.sending = false;
+        setSending(form, false);
         setStatus(
           form,
           fillTokens(
@@ -1032,6 +1056,12 @@
           )
         );
         showToast("Booking request sent for " + payload.serviceName + " at " + payload.time + ".");
+        /*
+         * Pay Now is a separate handoff that starts only after the relay has the
+         * booking: closing or cancelling Stripe, or a checkout that fails to open,
+         * can never drop the email Renee books from. openCheckout reports its own
+         * failures as a toast and never rejects into this chain.
+         */
         if (payload.payMode === "now") {
           openCheckout({
             serviceId: payload.serviceId,
@@ -1047,6 +1077,8 @@
         }
       })
       .catch(function (error) {
+        state.booking.sending = false;
+        setSending(form, false);
         setStatus(form, "");
         var notConnected = error && error.code === "not-connected";
         var fallbackText = notConnected

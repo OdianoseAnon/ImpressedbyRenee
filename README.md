@@ -35,6 +35,7 @@ docs/prompts/renee-site-overhaul.md
 docs/prompts/renee-hard-cleanup.md
 docs/reports/decision-log.md
 docs/reports/ethics-and-rights.md
+docs/reports/form-relay-contract.md
 docs/hosting-guide.md
 ```
 
@@ -147,14 +148,26 @@ is empty the form answers with `booking.notConnectedMessage`; a failed request s
 honeypot: it is hidden from people, and the Worker silently discards a submission when
 a bot fills it.
 
+While a request is in flight the send button is disabled and reads "Sending…" (label
+restored from `booking.submitLabel`) and a second submit is ignored, so a double click
+or repeated Enter posts once. A relay failure has no single field to blame, so focus
+moves to the `#bookError` alert; a missing field still focuses that field.
+
 ## Background booking relay (`worker/`)
 
 `worker/src/index.js` is a dependency-free Cloudflare Worker that validates the payload,
 drops honeypot hits, and sends the request through Resend with `RESEND_API_KEY` stored as
-a Worker secret. `worker/wrangler.toml` keeps the plain variables: `MAIL_TO`
-(`ymmsw1@gmail.com` while testing), `MAIL_FROM` (Resend's `onboarding@resend.dev`
-sandbox sender while testing) and `ALLOWED_ORIGIN`. Deploy steps, the production
-recipient swap, and the full request/response contract live in `worker/README.md`.
+a Worker secret. `booking.formEndpoint` is the only place the browser reads the Worker
+URL, and no SMTP host, API key, or app password appears anywhere in the static bundle.
+`worker/wrangler.toml` keeps the plain variables: `MAIL_TO` (`ymmsw1@gmail.com` while
+testing), `MAIL_FROM` (Resend's `onboarding@resend.dev` sandbox sender while testing)
+and `ALLOWED_ORIGIN` — the site origins allowed to post:
+`impressedbyrenee.com`, `faeprime.com` (both with and without `www`), the GitHub Pages
+origin, and the two local preview origins for testing. Requests from anywhere else,
+including a scripted POST with no `Origin` header, get `403` before the body is read,
+so the inbox is not left open to bots; `ALLOWED_ORIGIN = "*"` turns the check off. Deploy
+steps, the production recipient swap, and the full request/response contract live in
+`worker/README.md`.
 
 `booking.notifyEmail` records the test recipient for anyone reading `site.json`; the
 Worker decides where mail actually goes, so a visitor can never choose a recipient.
@@ -184,10 +197,13 @@ Content-Type: application/json
 200 OK -> { "url": "https://checkout.stripe.com/c/pay/cs_..." }
 ```
 
-Failures surface as a toast, never a dead button. Stripe secret keys (`sk_live_…`) never
-belong in `content/site.json`, `app.js`, or any file in this repo; `.gitignore` already
-blocks `.env`, `.env.*`, and `*.local`. Amounts are created server-side (or fixed inside
-a Payment Link) so a visitor cannot edit the price in the page.
+Failures surface as a toast, never a dead button. The Pay Now handoff starts only after
+the booking POST has resolved, so closing or cancelling Stripe — or a checkout endpoint
+that fails to answer — never drops the booking notification. Stripe secret keys
+(`sk_live_…`) never belong in `content/site.json`, `app.js`, or any file in this repo;
+`.gitignore` already blocks `.env`, `.env.*`, and `*.local`. Amounts are created
+server-side (or fixed inside a Payment Link) so a visitor cannot edit the price in the
+page.
 
 ## Motion and stickers
 
