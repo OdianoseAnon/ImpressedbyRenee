@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "title": "Impressed by Renee — Nail Studio",
+    "description": "Hand-painted custom nail sets, structured gel, and press-ons by Renee. By appointment only.",
+    "updated": "2026-12-26"
+  },
+  "studio": {
+    "name": "Impressed by Renee",
+    "initial": "R",
+    "tagline": "Nail sets pressed, painted, and signed like little collectibles.",
+    "owner": "Renee",
+    "city": "Your City, ST",
+    "serviceArea": "Private studio, appointment only · limited mobile days",
+    "email": "hello@impressedbyrenee.com",
+    "phoneLabel": "(555) 012-3456",
+    "phoneHref": "tel:+15550123456",
+    "smsHref": "sms:+15550123456",
+    "instagram": {
+      "handle": "@impressedbyrenee",
+      "url": "https://www.instagram.com/impressedbyrenee"
+    },
+    "hours": [
+      { "day": "Tuesday – Thursday", "time": "10:00 – 18:00" },
+      { "day": "Friday", "time": "10:00 – 20:00" },
+      { "day": "Saturday", "time": "09:00 – 15:00" },
+      { "day": "Sunday – Monday", "time": "Closed" }
+    ],
+    "responseNote": "DMs and texts are answered between appointments, usually within one business day."
+  },
+  "hero": {
+    "eyebrow": "Studio file № 01 — nails & nail art",
+    "headline": "Small sets, big feelings.",
+    "subhead": "Impressed by Renee is a one-chair nail studio built on hand-painted detail, sturdy builder gel, and sets worth keeping on your camera roll.",
+    "primaryCta": {
+      "label": "Text to book",
+      "href": "sms:+15550123456"
+    },
+    "secondaryCta": {
+      "label": "See the price list",
+      "href": "#services"
+    },
+    "stickers": [
+      "By appointment only",
+      "Hand-painted art",
+      "Press-on sets available"
+    ],
+    "image": {
+      "src": "public/hero-set.jpg",
+      "alt": "Close-up of a hand-painted almond nail set with fine line art and a gloss finish.",
+      "caption": "Set of the week — hand-painted tips, gloss top coat."
+    },
+    "statLine": "New sets · Builder gel · Repairs · Press-ons"
+  },
+  "about": {
+    "eyebrow": "About the studio",
+    "heading": "One chair, one client, no rushing.",
+    "paragraphs": [
+      "I'm Renee, and Impressed by Renee is my tiny studio for nails that look considered rather than copied. Every set starts with a quick chat about your hands, your wardrobe, and how much wear you need from your nails before the first file stroke.",
+      "Appointments are booked one at a time, so there is no waiting-room shuffle. You get a drink, a playlist, and a set built to your own nail beds, plus aftercare notes so it lasts as long as it should.",
+      "If you are in a rush, the builder gel and press-on tiers are the practical picks. If you are here for the art, bring a mood, a colour, or a screenshot of a vibe and we will build the set together."
+    ],
+    "facts": [
+      { "label": "Booking", "value": "Text, DM, or email" },
+      { "label": "Deposit", "value": "25% of the service total" },
+      { "label": "Reschedule", "value": "Up to 24 hours before" },
+      { "label": "Studio", "value": "Private, by appointment" }
+    ],
+    "image": {
+      "src": "public/about-studio.jpg",
+      "alt": "The studio worktable with a nail lamp, colour swatch wheels, and brushes laid out on cloth.",
+      "caption": "The worktable, mid-setup."
+    }
+  },
+  "services": {
+    "eyebrow": "Price list",
+    "heading": "Services & pricing",
+    "note": "Prices are starting points for a standard-length set. Art, length, and repairs are added on the day, so you always know the total before we begin.",
+    "items": [
+      {
+        "id": "classic-manicure",
+        "name": "Classic Manicure",
+        "price": "$35",
+        "duration": "45 min",
+        "description": "Shape, cuticle care, and a clean single-colour finish that lasts.",
+        "tags": ["Best first visit"],
+        "deposit": 9
+      },
+      {
+        "id": "structured-gel",
+        "name": "Builder Gel Overlay",
+        "price": "$60",
+        "duration": "90 min",
+        "description": "Strengthening overlay on your natural nails, with colour or a sheer finish. The sturdy everyday option.",
+        "tags": ["3–4 week wear"],
+        "deposit": 15
+      },
+      {
+        "id": "full-set",
+        "name": "Full Set Extensions",
+        "price": "$85",
+        "duration": "2 hr 15",
+        "description": "Sculpted extensions in almond, square, or coffined shape, finished in any colour on the swatch wall.",
+        "tags": ["Most requested"],
+        "deposit": 21
+      },
+      {
+        "id": "hand-painted-art",
+        "name": "Hand-Painted Nail Art",
+        "price": "$15+",
+        "duration": "per hand",
+        "description": "Fine liner, chrome, French fades, or a full custom motif. Priced by how many nails take the detail.",
+        "tags": ["Add-on"],
+        "deposit": 4
+      },
+      {
+        "id": "press-on-set",
+        "name": "Custom Press-On Set",
+        "price": "$50",
+        "duration": "Ready in 3–5 days",
+        "description": "Measure-at-home kit, sized to your nails, reusable for the big nights you would rather not sit for.",
+        "tags": ["Reusable"],
+        "deposit": 13
+      },
+      {
+        "id": "repair-fill",
+        "name": "Fill & Repair",
+        "price": "$45",
+        "duration": "75 min",
+        "description": "Rebalance and refresh an existing set from the studio, including one broken nail.",
+        "tags": ["Existing clients"],
+        "deposit": 11
+      }
+    ]
+  },
+  "gallery": {
+    "eyebrow": "The gallery",
+    "heading": "Recent sets",
+    "note": "Photos are shot in the studio under daylight. Swap any image by dropping the matching file into public/.",
+    "items": [
+      {
+        "id": "gallery-01",
+        "src": "public/gallery-01-french.jpg",
+        "alt": "Soft pink nail set with thin white micro-French tips.",
+        "caption": "Micro-French in sheer pink",
+        "tags": ["Structured gel", "Almond"]
+      },
+      {
+        "id": "gallery-02",
+        "src": "public/gallery-02-ombre.jpg",
+        "alt": "Ombre nail set fading from deep plum at the cuticle to pale lilac at the tips.",
+        "caption": "Plum-to-lilac ombre",
+        "tags": ["Extensions", "Ombre"]
+      },
+      {
+        "id": "gallery-03",
+        "src": "public/gallery-03-chrome.jpg",
+        "alt": "Short square nails with a pearl chrome finish catching the light.",
+        "caption": "Pearl chrome, short square",
+        "tags": ["Chrome", "Everyday"]
+      },
+      {
+        "id": "gallery-04",
+        "src": "public/gallery-04-art.jpg",
+        "alt": "Statement nail art set with hand-painted line florals and a small gold accent nail.",
+        "caption": "Liner florals and a gold accent",
+        "tags": ["Hand-painted", "Custom art"]
+      },
+      {
+        "id": "gallery-05",
+        "src": "public/gallery-05-builder.jpg",
+        "alt": "Glossy milky white builder gel overlay on natural-length nails.",
+        "caption": "Milky builder gel overlay",
+        "tags": ["Builder gel", "Natural length"]
+      },
+      {
+        "id": "gallery-06",
+        "src": "public/gallery-06-press-on.jpg",
+        "alt": "Custom press-on nail set arranged in a numbered display tray before packaging.",
+        "caption": "Press-on set, boxed to ship",
+        "tags": ["Press-ons", "Gift set"]
+      }
+    ]
+  },
+  "booking": {
+    "eyebrow": "Booking",
+    "heading": "How to get on the books",
+    "badge": "Booking open",
+    "intro": "Send a text or a DM with the service you want, two date options, and a photo of your current nails if you have one. You will get a reply with the next open slot and a deposit link.",
+    "steps": [
+      {
+        "step": "01",
+        "title": "Pick a tier",
+        "body": "Choose a service from the price list so the timing is right before you book."
+      },
+      {
+        "step": "02",
+        "title": "Send your dates",
+        "body": "Text or DM two windows that suit you, and add inspiration photos if you have them."
+      },
+      {
+        "step": "03",
+        "title": "Confirm with a deposit",
+        "body": "A 25% deposit holds the chair and comes off your total on the day."
+      },
+      {
+        "step": "04",
+        "title": "Arrive with clean nails",
+        "body": "Come with bare nails or your previous studio set. Removal is added if needed."
+      }
+    ],
+    "depositNote": "Deposits are transferable once with 24 hours' notice. No-shows and same-day cancellations forfeit the deposit.",
+    "channels": [
+      {
+        "label": "Text",
+        "value": "(555) 012-3456",
+        "href": "sms:+15550123456"
+      },
+      {
+        "label": "Email",
+        "value": "hello@impressedbyrenee.com",
+        "href": "mailto:hello@impressedbyrenee.com"
+      },
+      {
+        "label": "Instagram",
+        "value": "@impressedbyrenee",
+        "href": "https://www.instagram.com/impressedbyrenee"
+      }
+    ]
+  },
+  "payment": {
+    "enabled": false,
+    "provider": null,
+    "checkoutEndpoint": "",
+    "currency": "USD",
+    "depositPercent": 25,
+    "buttonLabel": "Pay deposit",
+    "disabledNote": "Online checkout is not switched on yet. Deposits are taken through the booking link sent after your slot is confirmed.",
+    "integrationNotes": "Reserved for V2. Set enabled to true, name the provider, and point checkoutEndpoint at the hosted checkout session creator. app.js then passes { serviceId, amount } to window.IBR.openCheckout."
+  },
+  "footer": {
+    "note": "Impressed by Renee is a by-appointment nail studio. Prices are a starting guide and are confirmed before the service begins.",
+    "credit": "Site by Red Elephant Digital Media"
+  }
+}

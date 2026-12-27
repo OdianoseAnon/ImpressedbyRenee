@@ -1,0 +1,16 @@
+# Local secrets and environment files
+.env
+.env.*
+*.local
+
+# Ignored planning prompts, AI scratch files, and local reports
+docs/prompts/
+docs/reports/
+docs/hosting-guide.md
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Keep user stories tracked in GitHub
+!docs/user-stories.md
