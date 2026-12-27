@@ -8,14 +8,18 @@ or downloaded by tooling: every image on the site is a file you supply.
 The studio photos currently in this folder are `nails1.jpg` – `nails6.jpg`.
 `content/site.json` is the single source of truth for which photo appears where:
 
-| File         | Used for                                                          |
-| ------------ | ----------------------------------------------------------------- |
-| `nails5.jpg` | Hero photo, the About "Chair of the Week" Polaroid, gallery item 3 |
-| `nails1.jpg` | Gallery item 1 — retro pop stripes and swirls                     |
-| `nails3.jpg` | Gallery item 2 — goth chrome and liquid metal                     |
-| `nails4.jpg` | Gallery item 4 — cartoon pop art with 3D charms                  |
-| `nails2.jpg` | Gallery item 5 — candy-shop sculpted mix                          |
-| `nails6.jpg` | Gallery item 6 — close-up of the retro pop set                    |
+| File         | Used for                                                     |
+| ------------ | ------------------------------------------------------------ |
+| `nails5.jpg` | Hero photo — tiger tips and a 3D hibiscus                    |
+| `nails3.jpg` | About "Chair of the Week" Polaroid — goth chrome and liquid metal |
+| `nails1.jpg` | Gallery item 1 — retro pop stripes and swirls               |
+| `nails2.jpg` | Gallery item 2 — candyshop sculpted mix                     |
+| `nails4.jpg` | Gallery item 3 — cartoon pop art with 3D charms             |
+| `nails6.jpg` | Gallery item 4 — stripes, swirls, and a 3D pebble           |
+
+Every slot uses its own file: no photo is reused across two slots. Adding new photos
+to this folder gives the gallery room to grow — point a new `gallery.items[]` entry at
+the new file in `content/site.json`.
 
 To swap a photo, either replace a file keeping its name, or change the `src` value
 of the matching slot in `content/site.json` (it is a plain text file). Gallery

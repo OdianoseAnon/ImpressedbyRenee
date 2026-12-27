@@ -24,11 +24,11 @@ photography.
       `target="_blank" rel="noopener noreferrer"`.
 - [x] Above-the-fold hero reads "Get your nails done by Renee, we promise you'll
       be impressed." with "Muncie, IN 47303" and a single "Book this set" action.
-- [x] About Me carries Renee's voice and the second Polaroid photo, captioned
+- [x] About Me carries Renee's voice and its own Polaroid photo, captioned
       "Chair of the Week", with no booking/deposit/reschedule metadata block.
 - [x] Services presents the six salon services (Gel Manicure through Fill /
-      Soak-Off Removal) as taped sticker cards with a starburst price sticker and
-      no extra descriptions or tax note.
+      Soak-Off Removal) as index-style cards — number, name, crisp mono price —
+      with no tape, swatches, starburst badges, extra descriptions, or tax note.
 - [x] Gallery renders the `Gallery` heading and the photos from
       `content/site.json` — no helper subcopy above the grid.
 - [x] There is no Testimonials section, anchor, or nav item anywhere in the site.
@@ -46,6 +46,8 @@ them in `content/site.json` without regenerating images.
       `content/site.json`.
 - [x] A missing photo never shows a broken image: the slot renders a labelled
       placeholder naming the exact file to add.
+- [x] Every photo slot names its own file: the hero, the About Polaroid, and each
+      gallery tile point at different images, so no file is reused to pad the grid.
 - [x] No synthetic or AI-generated nail imagery ships with the repository.
 
 ## US-03 — Accessibility & Mobile Layout
@@ -54,7 +56,7 @@ them in `content/site.json` without regenerating images.
 descriptive alt text, and tap contact actions without horizontal overflow.
 
 - [x] Phone-first grid with a single column under 736 px and `overflow-x: hidden`
-      on the body so rotated sticker cards and seals never cause sideways scroll.
+      on the body so rotated cards never cause sideways scroll.
 - [x] Every button, slot chip, calendar day, and contact row clears a 44–46 px
       tap target.
 - [x] Skip link, landmark elements, ordered heading levels, and visible
@@ -65,8 +67,8 @@ descriptive alt text, and tap contact actions without horizontal overflow.
       spoken labels; past and closed days are `disabled`, not hidden.
 - [x] Form problems are announced with `role="alert"` and focus moves to the
       field that needs attention, including the slot group.
-- [x] Decorative stickers, stars, and seals are `aria-hidden` and sit behind the
-      copy; they are hidden on phones where the text needs the whole column.
+- [x] Decorative star stickers are `aria-hidden` and sit behind the copy; they are
+      hidden on phones where the text needs the whole column.
 - [x] Contact actions are `sms:`, `tel:`, and `https:` links only — no `mailto:`
       links and no scripts to tap through.
 - [x] `prefers-reduced-motion` removes rotations, transitions, scroll-driven
@@ -79,8 +81,8 @@ descriptive alt text, and tap contact actions without horizontal overflow.
 the static site a backend or a secret key.
 
 - [x] `content/site.json` keeps a `payment` block (`enabled`, `links`,
-      `checkoutEndpoint`, `payNowLabel`, `payArrivalLabel`, `statusNote`,
-      `currency`, `depositPercent`).
+      `checkoutEndpoint`, `payNowLabel`, `payArrivalLabel`, `currency`,
+      `depositPercent`).
 - [x] `app.js` exposes `window.IBR.openCheckout({ serviceId, serviceName,
       amount, ... })` and gates every redirect on `payment.enabled`.
 - [x] With `enabled: true`, a per-service Stripe Payment Link (`links.<id>`, or
@@ -89,8 +91,9 @@ the static site a backend or a secret key.
 - [x] With a `checkoutEndpoint`, the browser POSTs the request and follows the
       returned `{ "url": "..." }`, so a Cloudflare Worker can create the Checkout
       Session with the secret key kept server-side.
-- [x] Disabled or unconfigured states explain the current route in plain words
-      instead of showing a dead button.
+- [x] While `enabled` is false the Payment step shows "Pay on arrival" only, so no
+      dead Stripe choice or placeholder copy appears; turning `enabled` on reveals
+      the "Pay now with Stripe" option.
 
 ## US-05 — Booking Calendar, 12-Hour Slots & Background Dispatch
 
@@ -124,15 +127,15 @@ and send Renee the request without leaving the page or opening an email app.
 
 ## US-06 — Stickers & Scroll Motion
 
-**As a** visitor, **I can** see Polaroid frames, sticker service cards, scattered
-trinket stars, and the booking panel move with the scroll without the page ever
-feeling busy.
+**As a** visitor, **I can** see Polaroid frames, index-style service cards, star
+stickers, and the booking panel move with the scroll without the page ever feeling
+busy.
 
-- [x] `animation-timeline: view()` lifts photo cards, gallery tiles, and sticker
+- [x] `animation-timeline: view()` lifts photo cards, gallery tiles, and service
       cards into place as they enter the viewport.
-- [x] Starburst price stickers and seals pop in with the same `view()` timeline,
-      and every section carries its own scatter of drifting trinkets plus a
-      twinkling star beside the heading.
+- [x] Every section carries three drifting star stickers and each section heading
+      carries a twinkling star; no flower stickers, jagged seals, or starburst
+      price badges exist anywhere.
 - [x] `animation-timeline: scroll(root block)` drives the top progress bar.
 - [x] Every scroll animation sits inside `@supports (animation-timeline: …)` and
       `prefers-reduced-motion: no-preference`, so unsupported browsers and

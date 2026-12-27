@@ -62,10 +62,10 @@ Everything a non-technical owner would want to change lives in `content/site.jso
 | `studio`   | Name, city, phone/text numbers, socials (Instagram, TikTok, text), hours       |
 | `hero`     | Headline, city line, "Book this set" button, hero photo                       |
 | `about`    | About Me copy, second Polaroid ("Chair of the Week"), "Book this set" button   |
-| `services` | Sticker cards: six items with `id`, `name`, `price`, `deposit`                 |
+| `services` | Index cards: six items with `id`, `name`, `price`, `deposit`                   |
 | `gallery`  | The `Gallery` heading plus tiles: `src`, `alt`, `caption`, `tags`              |
 | `booking`  | Contact section: calendar rules, slot length, form endpoint, channels, copy   |
-| `payment`  | Pay Now config: `enabled`, `links`, `checkoutEndpoint`, labels, status note   |
+| `payment`  | Pay Now config: `enabled`, `links`, `checkoutEndpoint`, labels, deposit split |
 
 Prices are display strings (for example `"$65"`), so they read exactly the way the
 studio wants to advertise them. `services.items[].deposit` is the numeric deposit
@@ -132,9 +132,9 @@ Worker decides where mail actually goes, so a visitor can never choose a recipie
 
 ## Payments (Pay Now)
 
-`payment.enabled` is `false`, so choosing "Pay now with Stripe" still sends the request
-and then shows `payment.statusNote` instead of redirecting. Two routes keep hosting
-static and secret-free:
+`payment.enabled` is `false`, so the Payment step offers "Pay on arrival" only — there is
+no dead Stripe option and no explanatory line in the form. Set `enabled: true` to show
+the "Pay now with Stripe" choice. Two routes keep hosting static and secret-free:
 
 1. **Payment Links** — set `enabled: true` and paste a Stripe Payment Link per service
    into `payment.links`, for example
@@ -162,10 +162,10 @@ a Payment Link) so a visitor cannot edit the price in the page.
 
 ## Motion and stickers
 
-Taped Polaroid photo cards, service sticker cards with starburst price stickers, gallery
-tiles, and the booking panel animate in with `animation-timeline: view()`. Sticker stars,
-petals, and moons are scattered through every section, drift on `view()`, and the section
-headings carry a twinkling star; the top progress bar uses
+Taped Polaroid photo cards, editorial index-style service cards, gallery tiles, and the
+booking panel animate in with `animation-timeline: view()`. Each section carries three
+drifting star stickers, and the section headings carry a twinkling star; the top progress
+bar uses
 `animation-timeline: scroll(root block)`. Everything sits inside
 `@supports (animation-timeline: …)` plus `prefers-reduced-motion: no-preference`, so older
 browsers and reduced-motion visitors get the same layout with no motion. Clicking
@@ -189,6 +189,6 @@ are properly licensed. Details live in `docs/reports/ethics-and-rights.md`.
 Tags follow `v<MAJOR>.<MINOR>.<PATCH>`:
 
 - `v0.1.0-demo` — Red Elephant Digital Media preview build.
-- `v0.2.0` — Polaroid overhaul: trimmed hero and About Me, sticker service cards, richer
+- `v0.2.0` — Polaroid overhaul: trimmed hero and About Me, index-style service cards, richer
   palette, scroll-driven motion, 12-hour booking slots, and the background email relay.
 - `v1.0.0` — static launch.

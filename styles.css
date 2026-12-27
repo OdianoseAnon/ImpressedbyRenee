@@ -17,8 +17,6 @@
   --rose: #cf4f7c;
   --rose-soft: #f9d8e4;
   --gold: #b9822a;
-  --mint: #cfe9d8;
-  --lilac: #e6d8f2;
   --shadow: 0 14px 30px rgba(26, 20, 16, 0.16);
   --radius: 14px;
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
@@ -461,57 +459,6 @@ p {
   transform: rotate(var(--rot));
 }
 
-.seal {
-  position: absolute;
-  right: -0.9rem;
-  bottom: 2.4rem;
-  display: grid;
-  place-items: center;
-  width: 4.6rem;
-  height: 4.6rem;
-  background: var(--accent);
-  color: var(--card);
-  font-size: 1.5rem;
-  line-height: 1;
-  clip-path: polygon(
-    50% 0%,
-    59.3% 15.2%,
-    75% 6.7%,
-    75.5% 24.5%,
-    93.3% 25%,
-    84.8% 40.7%,
-    100% 50%,
-    84.8% 59.3%,
-    93.3% 75%,
-    75.5% 75.5%,
-    75% 93.3%,
-    59.3% 84.8%,
-    50% 100%,
-    40.7% 84.8%,
-    25% 93.3%,
-    24.5% 75.5%,
-    6.7% 75%,
-    15.2% 59.3%,
-    0% 50%,
-    15.2% 40.7%,
-    6.7% 25%,
-    24.5% 24.5%,
-    25% 6.7%,
-    40.7% 15.2%
-  );
-  --rot: 11deg;
-  transform: rotate(var(--rot));
-  filter: drop-shadow(2px 3px 0 rgba(26, 20, 16, 0.2));
-}
-
-.seal--about {
-  left: -0.9rem;
-  right: auto;
-  bottom: 3rem;
-  background: var(--gold);
-  --rot: -12deg;
-}
-
 /* ---------- photo card (index card with tape) ---------- */
 
 .photo-card {
@@ -635,13 +582,13 @@ p {
   margin-bottom: 0;
 }
 
-/* ---------- services: taped sticker cards ---------- */
+/* ---------- services: editorial index cards ---------- */
 
 .set-grid {
   display: grid;
-  gap: clamp(1.5rem, 3.4vw, 2.3rem);
+  gap: clamp(1rem, 2.6vw, 1.7rem);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
-  padding: 0.7rem 0 0;
+  padding: 0;
   margin: 0;
   list-style: none;
 }
@@ -649,151 +596,66 @@ p {
 .set-card {
   position: relative;
   display: grid;
-  gap: 0.55rem;
-  padding: 1.3rem 1.05rem 1.1rem;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "no price"
+    "name name";
+  column-gap: 0.9rem;
+  row-gap: 0.3rem;
+  padding: 1.05rem 1.15rem 1.2rem;
   border: 1.5px solid var(--ink);
   border-radius: 6px;
   background: var(--card);
-  box-shadow: 5px 6px 0 rgba(26, 20, 16, 0.13);
+  box-shadow: 4px 5px 0 rgba(26, 20, 16, 0.13);
   --tilt: 0deg;
-  --swatch-a: var(--accent-soft);
-  --swatch-b: var(--rose-soft);
   transform: rotate(var(--tilt));
   transition: box-shadow 180ms ease, translate 180ms ease;
 }
 
 .set-card:nth-child(3n + 1) {
-  --tilt: -1.1deg;
+  --tilt: -0.6deg;
 }
 
 .set-card:nth-child(3n + 2) {
-  --tilt: 0.9deg;
-  --swatch-a: var(--rose-soft);
-  --swatch-b: var(--mint);
+  --tilt: 0.5deg;
 }
 
 .set-card:nth-child(3n) {
-  --tilt: -0.6deg;
-  --swatch-a: var(--lilac);
-  --swatch-b: var(--accent-soft);
-}
-
-.set-card::before {
-  content: "";
-  position: absolute;
-  top: -0.68rem;
-  left: 50%;
-  width: 3.4rem;
-  height: 1.3rem;
-  margin-left: -1.7rem;
-  background: rgba(242, 219, 209, 0.92);
-  border: 1px solid rgba(29, 23, 18, 0.18);
-  transform: rotate(-2deg);
+  --tilt: -0.4deg;
 }
 
 .set-card:hover {
-  translate: 0 -5px;
-  box-shadow: 8px 11px 0 rgba(26, 20, 16, 0.16);
+  translate: 0 -4px;
+  box-shadow: 7px 10px 0 rgba(26, 20, 16, 0.16);
 }
 
 .set-card__no {
+  grid-area: no;
+  align-self: center;
   font-family: var(--font-mono);
   font-size: 0.62rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-faint);
 }
 
-.set-card__spark {
-  position: absolute;
-  top: 0.95rem;
-  left: 2.9rem;
-  font-size: 1rem;
+.set-card__price {
+  grid-area: price;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
   line-height: 1;
-  color: var(--gold);
-  opacity: 0.75;
-  --rot: -8deg;
-  transform: rotate(var(--rot));
-}
-
-.set-card:nth-child(3n + 2) .set-card__spark {
-  color: var(--rose);
-}
-
-.set-card:nth-child(3n) .set-card__spark {
-  color: var(--accent);
-}
-
-.set-card__swatch {
-  display: block;
-  height: 3.2rem;
-  border: 1.5px dashed rgba(26, 20, 16, 0.26);
-  border-radius: 4px;
-  background-color: var(--paper-deep);
-  background-image:
-    radial-gradient(circle at 22% 32%, var(--swatch-a) 0 26%, transparent 27%),
-    radial-gradient(circle at 62% 70%, var(--swatch-b) 0 30%, transparent 31%),
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0 6px, transparent 6px 12px);
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
 .set-card__name {
+  grid-area: name;
+  padding-top: 0.6rem;
+  border-top: 1px dotted var(--rule);
   font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
   line-height: 1.16;
-}
-
-.set-card__price {
-  position: absolute;
-  top: -1.05rem;
-  right: -0.9rem;
-  display: grid;
-  place-items: center;
-  width: 4.6rem;
-  height: 4.6rem;
-  background: var(--accent);
-  color: var(--card);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 700;
-  line-height: 1;
-  clip-path: polygon(
-    50% 0%,
-    59.3% 15.2%,
-    75% 6.7%,
-    75.5% 24.5%,
-    93.3% 25%,
-    84.8% 40.7%,
-    100% 50%,
-    84.8% 59.3%,
-    93.3% 75%,
-    75.5% 75.5%,
-    75% 93.3%,
-    59.3% 84.8%,
-    50% 100%,
-    40.7% 84.8%,
-    25% 93.3%,
-    24.5% 75.5%,
-    6.7% 75%,
-    15.2% 59.3%,
-    0% 50%,
-    15.2% 40.7%,
-    6.7% 25%,
-    24.5% 24.5%,
-    25% 6.7%,
-    40.7% 15.2%
-  );
-  --rot: 9deg;
-  transform: rotate(var(--rot));
-  filter: drop-shadow(2px 3px 0 rgba(26, 20, 16, 0.2));
-}
-
-.set-card:nth-child(3n + 2) .set-card__price {
-  background: var(--rose);
-  --rot: -10deg;
-}
-
-.set-card:nth-child(3n) .set-card__price {
-  background: var(--gold);
-  --rot: 6deg;
 }
 
 /* ---------- gallery ---------- */
@@ -801,7 +663,7 @@ p {
 .gallery-grid {
   display: grid;
   gap: clamp(1.5rem, 3.6vw, 2.4rem);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
   padding: 0;
   margin: 0;
   list-style: none;
@@ -1171,12 +1033,6 @@ textarea.field__control {
   accent-color: var(--accent);
 }
 
-.pay-choice__note {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--ink-faint);
-}
-
 .form-error {
   margin: 0;
   padding: 0.7rem 0.8rem;
@@ -1494,12 +1350,6 @@ textarea.field__control {
     transform: none;
   }
 
-  .seal {
-    width: 3.6rem;
-    height: 3.6rem;
-    font-size: 1.2rem;
-  }
-
   .hours__row {
     flex-direction: column;
     gap: 0.1rem;
@@ -1553,13 +1403,6 @@ textarea.field__control {
       animation-range: entry 0% entry 70%;
     }
 
-    .set-card__price,
-    .seal {
-      animation: stickerPop linear both;
-      animation-timeline: view();
-      animation-range: entry 8% entry 92%;
-    }
-
     .trinket {
       animation: drift linear both;
       animation-timeline: view();
@@ -1593,18 +1436,6 @@ textarea.field__control {
       to {
         opacity: 1;
         transform: translateY(0) rotate(var(--tilt, 0deg)) scale(1);
-      }
-    }
-
-    @keyframes stickerPop {
-      from {
-        opacity: 0.35;
-        transform: rotate(calc(var(--rot, 0deg) - 26deg)) scale(0.66);
-      }
-
-      to {
-        opacity: 1;
-        transform: rotate(var(--rot, 0deg)) scale(1);
       }
     }
 
@@ -1661,10 +1492,7 @@ textarea.field__control {
   .set-card:nth-child(3n + 1),
   .set-card:nth-child(3n + 2),
   .set-card:nth-child(3n),
-  .set-card__price,
-  .set-card__spark,
   .head-star,
-  .seal,
   .trinket,
   .book-panel,
   .book-step__num,

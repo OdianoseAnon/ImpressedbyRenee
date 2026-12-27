@@ -221,48 +221,37 @@
     );
   }
 
-  /* ---------- stickers & trinkets ----------
-     Every section carries its own scatter of sticker stars, petals, and
-     moons. Positions are percentages of the section box so the same table
-     works at every width; the deco layer is hidden on phones where the
-     copy needs the whole column. */
+  /* ---------- sticker stars ----------
+     Every section carries a light scatter of star stickers. Positions are
+     percentages of the section box so the same table works at every width;
+     the deco layer is hidden on phones where the copy needs the whole
+     column. */
 
   var STICKERS = {
     hero: [
       { ch: "✦", tone: "accent", size: "2.2rem", top: "12%", left: "2%", rot: "-10deg" },
       { ch: "✧", tone: "rose", size: "1.4rem", top: "5%", left: "43%", rot: "12deg" },
-      { ch: "❀", tone: "gold", size: "2rem", top: "15%", right: "3%", rot: "-6deg" },
-      { ch: "✿", tone: "accent", size: "1.6rem", top: "62%", left: "1.4%", rot: "8deg" },
-      { ch: "★", tone: "gold", size: "1.4rem", bottom: "10%", left: "5%", rot: "8deg" },
-      { ch: "✶", tone: "rose", size: "1.7rem", bottom: "22%", right: "7%", rot: "-14deg" }
+      { ch: "★", tone: "gold", size: "1.4rem", bottom: "10%", left: "5%", rot: "8deg" }
     ],
     about: [
       { ch: "✦", tone: "accent", size: "1.9rem", top: "8%", right: "2%", rot: "-8deg" },
       { ch: "✧", tone: "rose", size: "1.5rem", bottom: "12%", left: "2%", rot: "14deg" },
-      { ch: "❁", tone: "gold", size: "1.7rem", top: "46%", right: "1.5%", rot: "6deg" },
-      { ch: "★", tone: "gold", size: "1.3rem", top: "14%", left: "3%", rot: "-12deg" },
-      { ch: "✶", tone: "accent", size: "1.5rem", bottom: "30%", right: "4%", rot: "10deg" }
+      { ch: "★", tone: "gold", size: "1.3rem", top: "14%", left: "3%", rot: "-12deg" }
     ],
     services: [
-      { ch: "✿", tone: "accent", size: "2rem", top: "5%", right: "4%", rot: "-6deg" },
-      { ch: "✦", tone: "gold", size: "1.6rem", top: "30%", left: "2%", rot: "12deg" },
+      { ch: "✶", tone: "gold", size: "1.6rem", top: "30%", left: "2%", rot: "12deg" },
       { ch: "✧", tone: "rose", size: "1.5rem", bottom: "8%", right: "8%", rot: "-14deg" },
-      { ch: "★", tone: "accent", size: "1.3rem", bottom: "18%", left: "4%", rot: "8deg" },
-      { ch: "❀", tone: "rose", size: "1.4rem", top: "7%", right: "28%", rot: "4deg" }
+      { ch: "★", tone: "accent", size: "1.3rem", bottom: "18%", left: "4%", rot: "8deg" }
     ],
     gallery: [
       { ch: "✦", tone: "rose", size: "1.8rem", top: "4%", right: "3%", rot: "-10deg" },
       { ch: "✧", tone: "gold", size: "1.4rem", top: "9%", left: "4%", rot: "12deg" },
-      { ch: "★", tone: "accent", size: "1.5rem", bottom: "6%", left: "2%", rot: "6deg" },
-      { ch: "✶", tone: "gold", size: "1.6rem", bottom: "24%", right: "2%", rot: "-8deg" },
-      { ch: "❀", tone: "rose", size: "1.5rem", top: "55%", left: "1.2%", rot: "10deg" }
+      { ch: "★", tone: "accent", size: "1.5rem", bottom: "6%", left: "2%", rot: "6deg" }
     ],
     contact: [
       { ch: "✦", tone: "accent", size: "2rem", top: "6%", left: "3%", rot: "-10deg" },
       { ch: "✧", tone: "gold", size: "1.5rem", top: "14%", right: "3%", rot: "12deg" },
-      { ch: "❀", tone: "rose", size: "1.7rem", bottom: "12%", left: "2%", rot: "-6deg" },
-      { ch: "★", tone: "accent", size: "1.4rem", bottom: "5%", right: "5%", rot: "8deg" },
-      { ch: "✶", tone: "gold", size: "1.6rem", top: "48%", right: "1.5%", rot: "-12deg" }
+      { ch: "★", tone: "accent", size: "1.4rem", bottom: "5%", right: "5%", rot: "8deg" }
     ]
   };
 
@@ -287,16 +276,6 @@
       );
     });
     return '<div class="deco" aria-hidden="true">' + marks.join("") + "</div>";
-  }
-
-  function sealHtml(glyph, modifier) {
-    return (
-      '<span class="seal' +
-      (modifier ? " " + modifier : "") +
-      '" aria-hidden="true">' +
-      (glyph || "✦") +
-      "</span>"
-    );
   }
 
   function sectionHead(block, headingId, trinket) {
@@ -340,7 +319,6 @@
       '<figcaption class="photo-card__caption">' +
       esc(hero.image && hero.image.caption) +
       "</figcaption>" +
-      sealHtml("✦", "seal--hero") +
       "</figure>" +
       "</div>";
 
@@ -369,7 +347,6 @@
       '<figcaption class="photo-card__caption">' +
       esc(about.image && about.image.caption) +
       "</figcaption>" +
-      sealHtml("✿", "seal--about") +
       "</figure>" +
       (about.cta
         ? '<div class="photo-card__action">' + ctaMarkup(about.cta, "btn", true) + "</div>"
@@ -404,14 +381,12 @@
           '<span class="set-card__no" aria-hidden="true">' +
           number +
           "</span>" +
-          '<span class="set-card__swatch" aria-hidden="true"></span>' +
           '<h3 class="set-card__name">' +
           esc(item.name) +
           "</h3>" +
           '<span class="set-card__price">' +
           esc(item.price) +
           "</span>" +
-          '<span class="set-card__spark" aria-hidden="true">✦</span>' +
           "</li>"
         );
       })
@@ -419,7 +394,7 @@
 
     host.innerHTML =
       stickerHtml("services") +
-      sectionHead(services, "services-heading", "✿") +
+      sectionHead(services, "services-heading", "✦") +
       '<ul class="set-grid">' +
       cards +
       "</ul>";
@@ -555,14 +530,13 @@
       "<span>" +
       esc(payment.payArrivalLabel || "Pay on arrival") +
       "</span></label>" +
-      '<label class="pay-choice__option"><input type="radio" name="paymode" value="now">' +
-      "<span>" +
-      esc(payment.payNowLabel || "Pay now with Stripe") +
-      "</span></label>" +
-      "</div>" +
       (payment.enabled
-        ? ""
-        : '<p class="pay-choice__note">' + esc(payment.statusNote || "") + "</p>") +
+        ? '<label class="pay-choice__option"><input type="radio" name="paymode" value="now">' +
+          "<span>" +
+          esc(payment.payNowLabel || "Pay now with Stripe") +
+          "</span></label>"
+        : "") +
+      "</div>" +
       "</fieldset>" +
       '<p class="hp" aria-hidden="true"><label for="bookCompany">Company</label>' +
       '<input id="bookCompany" name="company" type="text" tabindex="-1" autocomplete="off"></p>' +
@@ -583,9 +557,9 @@
       channels +
       "</ul>" +
       (hours ? '<dl class="hours">' + hours + "</dl>" : "") +
-      '<p class="contact-card__note">' +
-      esc(studio.responseNote) +
-      "</p>" +
+      (studio.responseNote
+        ? '<p class="contact-card__note">' + esc(studio.responseNote) + "</p>"
+        : "") +
       "</aside>" +
       "</div>";
 
@@ -1043,9 +1017,7 @@
     var request = payload || {};
 
     if (!payment.enabled) {
-      showToast(
-        payment.statusNote || payment.disabledNote || "Online payment is not switched on yet."
-      );
+      showToast("Online payment is not switched on yet.");
       return Promise.resolve(false);
     }
 

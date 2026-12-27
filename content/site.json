@@ -41,8 +41,8 @@
       "I'm Renee, and Impressed by Renee is my tiny studio for nails. Appointments are booked using the form in the contact page so there is no scheduling hassle. We bring your trap to life, we got birds in the kitchen."
     ],
     "image": {
-      "src": "public/nails5.jpg",
-      "alt": "Long coffin nails in a sunset orange-to-pink fade with tiger-stripe French tips, a 3D yellow hibiscus, pink flower clusters, and gold-capped tips, photographed in daylight.",
+      "src": "public/nails3.jpg",
+      "alt": "Dusty pink nails with chrome French tips and teal chrome claws, plus liquid-metal 3D droplets and small studs, photographed outdoors.",
       "caption": "Chair of the Week."
     },
     "cta": { "label": "Book this set", "href": "#contact", "service": "gel-x-extensions" }
@@ -70,38 +70,24 @@
       },
       {
         "id": "gallery-02",
-        "src": "public/nails3.jpg",
-        "alt": "Dusty pink nails with chrome French tips and teal chrome claws, plus liquid-metal 3D droplets and small studs, photographed outdoors.",
-        "caption": "Goth chrome and liquid metal",
-        "tags": ["Chrome", "3D metal"]
+        "src": "public/nails2.jpg",
+        "alt": "A long sculpted nail set in candy colours: green chrome swirls, pink checkered tips with rhinestones, lime nails with green dots, and 3D pink flowers.",
+        "caption": "Candyshop sculpted mix",
+        "tags": ["Sculpted 3D", "Chrome"]
       },
       {
         "id": "gallery-03",
-        "src": "public/nails5.jpg",
-        "alt": "Long coffin nails in a sunset orange-to-pink fade with tiger-stripe French tips, a 3D yellow hibiscus, pink flower clusters, and gold-capped tips, photographed in daylight.",
-        "caption": "Tiger tips and a 3D hibiscus",
-        "tags": ["3D art", "Long extension"]
-      },
-      {
-        "id": "gallery-04",
         "src": "public/nails4.jpg",
         "alt": "Long square nails with pink and white tips covered in cartoon pop art: pink and blue hearts, lime and pink swirls, and small 3D charms including a white character and a green figure.",
         "caption": "Cartoon pop art with 3D charms",
         "tags": ["Hand-painted", "Charms"]
       },
       {
-        "id": "gallery-05",
-        "src": "public/nails2.jpg",
-        "alt": "A long sculpted nail set in candy colours: green chrome swirls, pink checkered tips with rhinestones, lime nails with green dots, and 3D pink flowers.",
-        "caption": "Candy-shop sculpted mix",
-        "tags": ["Sculpted 3D", "Chrome"]
-      },
-      {
-        "id": "gallery-06",
+        "id": "gallery-04",
         "src": "public/nails6.jpg",
         "alt": "Close-up of the retro pop set in direct sun: pink and turquoise striped tips with chrome bands, a pink swirl nail with rhinestones, a gold star, and a 3D turquoise pebble accent.",
-        "caption": "Close-up: stripes, swirls, and a 3D pebble",
-        "tags": ["Close-up", "Pop art"]
+        "caption": "Stripes, swirls, and a 3D pebble",
+        "tags": ["3D art", "Rhinestones"]
       }
     ]
   },
@@ -133,7 +119,6 @@
     "checkoutEndpoint": "",
     "payNowLabel": "Pay now with Stripe",
     "payArrivalLabel": "Pay on arrival",
-    "statusNote": "Online payment is being connected — until it is live, Renee texts a secure Stripe link with your confirmation.",
     "integrationNotes": "Never put Stripe secret keys in this file or in app.js. Zero-backend option: paste a Stripe Payment Link per service under links (https://buy.stripe.com/...). Tamper-proof option: point checkoutEndpoint at a tiny serverless function (Cloudflare Worker) that creates a Checkout Session with the secret key stored as a Worker secret and answers { url }."
   },
   "footer": {
