@@ -42,8 +42,7 @@
     ],
     "image": {
       "src": "public/nails3.jpg",
-      "alt": "Dusty pink nails with chrome French tips and teal chrome claws, plus liquid-metal 3D droplets and small studs, photographed outdoors.",
-      "caption": "Chair of the Week."
+      "alt": "Dusty pink nails with chrome French tips and teal chrome claws, plus liquid-metal 3D droplets and small studs, photographed outdoors."
     },
     "cta": { "label": "Book this set", "href": "#contact", "service": "gel-x-extensions" }
   },

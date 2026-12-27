@@ -346,11 +346,8 @@
       '<div class="about__media">' +
       '<figure class="photo-card photo-card--about">' +
       '<div class="photo-card__frame">' +
-      imgHtml(about.image, "photo-card__img", "Chair of the Week") +
+      imgHtml(about.image, "photo-card__img", "About Me photo") +
       "</div>" +
-      '<figcaption class="photo-card__caption">' +
-      esc(about.image && about.image.caption) +
-      "</figcaption>" +
       "</figure>" +
       (about.cta
         ? '<div class="photo-card__action">' + ctaMarkup(about.cta, "btn", true) + "</div>"

@@ -24,8 +24,8 @@ photography.
       `target="_blank" rel="noopener noreferrer"`.
 - [x] Above-the-fold hero reads "Get your nails done by Renee, we promise you'll
       be impressed." with "Muncie, IN 47303" and a single "Book this set" action.
-- [x] About Me carries Renee's voice and its own Polaroid photo, captioned
-      "Chair of the Week", with no booking/deposit/reschedule metadata block.
+- [x] About Me carries Renee's voice and its own Polaroid photo, with no caption
+      under it and no booking/deposit/reschedule metadata block.
 - [x] Services presents the six salon services (Gel Manicure through Fill /
       Soak-Off Removal) as index-style cards — number, name, crisp mono price —
       with no tape, swatches, starburst badges, extra descriptions, or tax note.
@@ -42,8 +42,8 @@ them in `content/site.json` without regenerating images.
 
 - [x] `public/` exists in the initial commit with `public/README.md` listing the
       expected filenames and where each one is used.
-- [x] Every image slot reads `src`, `alt`, and `caption` from
-      `content/site.json`.
+- [x] Every image slot reads `src` and `alt` from `content/site.json`, plus an
+      optional `caption` that only the hero photo and gallery tiles render.
 - [x] A missing photo never shows a broken image: the slot renders a labelled
       placeholder naming the exact file to add.
 - [x] Every photo slot names its own file: the hero, the About Polaroid, and each
@@ -62,7 +62,8 @@ descriptive alt text, and tap contact actions without horizontal overflow.
 - [x] Skip link, landmark elements, ordered heading levels, and visible
       `:focus-visible` rings.
 - [x] Gallery images take their alt text from `content/site.json`; captions are
-      real `<figcaption>` text, not baked into images.
+      real `<figcaption>` text, not baked into images, and the About Polaroid has
+      no caption at all.
 - [x] Calendar days and time slots are real `<button>`s with `aria-pressed` and
       spoken labels; past and closed days are `disabled`, not hidden.
 - [x] Service cards are real `<button>`s named "Book <set>, <price>" with a

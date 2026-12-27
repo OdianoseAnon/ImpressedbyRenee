@@ -11,7 +11,7 @@ The studio photos currently in this folder are `nails1.jpg` – `nails6.jpg`.
 | File         | Used for                                                     |
 | ------------ | ------------------------------------------------------------ |
 | `nails5.jpg` | Hero photo — tiger tips and a 3D hibiscus                    |
-| `nails3.jpg` | About "Chair of the Week" Polaroid — goth chrome and liquid metal |
+| `nails3.jpg` | About Me Polaroid — goth chrome and liquid metal             |
 | `nails1.jpg` | Gallery item 1 — retro pop stripes and swirls               |
 | `nails2.jpg` | Gallery item 2 — candyshop sculpted mix                     |
 | `nails4.jpg` | Gallery item 3 — cartoon pop art with 3D charms             |

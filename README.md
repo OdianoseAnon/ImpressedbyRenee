@@ -62,7 +62,7 @@ Everything a non-technical owner would want to change lives in `content/site.jso
 | ---------- | ----------------------------------------------------------------------------- |
 | `studio`   | Name, city, phone/text numbers, socials (Instagram, TikTok, text), hours       |
 | `hero`     | Headline, city line, "Book this set" button, hero photo                       |
-| `about`    | About Me copy, second Polaroid ("Chair of the Week"), "Book this set" button   |
+| `about`    | About Me copy, second Polaroid (no caption), "Book this set" button           |
 | `services` | Index cards: six items with `id`, `name`, `price`, `deposit`                   |
 | `gallery`  | The `Gallery` heading plus tiles: `src`, `alt`, `caption`, `tags`              |
 | `booking`  | Contact section: calendar rules, slot length, form endpoint, channels, copy   |
