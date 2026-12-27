@@ -67,6 +67,7 @@ Everything a non-technical owner would want to change lives in `content/site.jso
 | `gallery`  | The `Gallery` heading plus tiles: `src`, `alt`, `caption`, `tags`              |
 | `booking`  | Contact section: calendar rules, slot length, form endpoint, channels, copy   |
 | `payment`  | Pay Now config: `enabled`, `links`, `checkoutEndpoint`, labels, deposit split |
+| `footer`   | Closing line under the footer nav: `ImpressedbyRenee is made in Muncie with love ❤️` |
 
 Prices are display strings (for example `"$65"`), so they read exactly the way the
 studio wants to advertise them. `services.items[].deposit` is the numeric deposit

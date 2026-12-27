@@ -1267,20 +1267,6 @@ textarea.field__control {
   max-width: 44rem;
 }
 
-.footer__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 1.2rem;
-  margin: 0;
-  padding-top: 0.8rem;
-  border-top: 1px dashed var(--rule);
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-
 /* ---------- load failure state ---------- */
 
 .load-error {

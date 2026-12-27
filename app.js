@@ -1367,7 +1367,6 @@
   function renderFooter(data) {
     var footer = data.footer || {};
     var studio = data.studio || {};
-    var meta = data.meta || {};
     var host = mount("footer");
     if (!host) return;
 
@@ -1396,16 +1395,7 @@
       socialLinks(studio, "icon-link--sm") +
       "</div>" +
       "</div>" +
-      '<p class="footer__note">' +
-      esc(footer.note) +
-      "</p>" +
-      '<p class="footer__meta">' +
-      "<span>" +
-      esc(studio.city) +
-      "</span>" +
-      (meta.updated ? "<span>Prices updated " + esc(meta.updated) + "</span>" : "") +
-      (footer.credit ? "<span>" + esc(footer.credit) + "</span>" : "") +
-      "</p>" +
+      (footer.note ? '<p class="footer__note">' + esc(footer.note) + "</p>" : "") +
       "</div>";
   }
 
