@@ -71,6 +71,12 @@ Prices are display strings (for example `"$65"`), so they read exactly the way t
 studio wants to advertise them. `services.items[].deposit` is the numeric deposit
 (USD) that travels with a Pay Now request.
 
+`services.items[].id` is the canonical key for a set. The same list feeds the service
+cards (`data-service`), the "Choose your set" `<option value>`s, and the
+`serviceId` in a booking request, so the menu and the form cannot drift apart.
+`booking.serviceAliases` adds shorthand keys for shared links — for example `gel-x`
+resolves to `gel-x-extensions`, and a set's name also resolves to its key.
+
 `studio.hours` is the single source of truth for opening times, written in 12-hour
 time, and the booking form builds its time slots from it:
 
@@ -95,6 +101,29 @@ The contact section renders five steps: a month calendar (past days and
 `booking.closedWeekdays` disabled, navigation capped at `booking.monthsAhead`),
 time-slot chips for the chosen day, a nail-set selector built from `services.items`,
 name / contact / tech notes, and the Pay Now / Pay on arrival choice.
+
+### Click a service, land on that set
+
+Every service card is a single `<button>` labelled "Book <set>, <price>". Clicking it
+(or pressing Enter/Space on it) records the set, scrolls to `#booking` — the anchor on
+the booking wrap, smooth unless `prefers-reduced-motion` is set — fills the dropdown
+with that exact `<option value>`, and moves focus to the form. The buttons carry the
+same `services.items[].id` the dropdown uses.
+
+- The chosen set is announced under the dropdown ("Chosen: Gel-X / Soft Gel Extensions
+  — $95") and its card takes an accent border, so both the card and the form show what
+  was picked.
+- Choosing a set from a card or the About button writes it to the address bar as
+  `#booking?set=<id>` with `history.replaceState`, so the link can be shared or
+  reloaded. `#booking?set=gel-x` (alias) and `#booking?set=Nail%20Art` (name) resolve
+  to the same option, `?service=` works as well, and opening such a link — or changing
+  the hash while the page is open — preselects that option and lands on `#booking`
+  (instantly on load, smoothly afterwards). Unknown or malformed `set` values leave the
+  selection alone.
+- Picking from the dropdown yourself updates the selected set, the label, and the card
+  mark; the dropdown is never rewritten under the visitor's own edit. Clearing it back
+  to "Choose a set…" clears the selection.
+- A plain `#contact` link keeps the browser's native anchor behaviour.
 
 On submit, `app.js` collects every field and posts it to `booking.formEndpoint`:
 
@@ -169,8 +198,8 @@ bar uses
 `animation-timeline: scroll(root block)`. Everything sits inside
 `@supports (animation-timeline: …)` plus `prefers-reduced-motion: no-preference`, so older
 browsers and reduced-motion visitors get the same layout with no motion. Clicking
-"Book this set" scrolls to the booking panel, pre-selects the set, and plays a one-shot
-"punch" animation before moving focus to the form.
+"Book this set" or any service card scrolls to the booking panel, pre-selects the set,
+and plays a one-shot "punch" animation before moving focus to the form.
 
 ## Deploying
 

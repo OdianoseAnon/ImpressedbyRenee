@@ -595,21 +595,13 @@ p {
 
 .set-card {
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas:
-    "no price"
-    "name name";
-  column-gap: 0.9rem;
-  row-gap: 0.3rem;
-  padding: 1.05rem 1.15rem 1.2rem;
   border: 1.5px solid var(--ink);
   border-radius: 6px;
   background: var(--card);
   box-shadow: 4px 5px 0 rgba(26, 20, 16, 0.13);
   --tilt: 0deg;
   transform: rotate(var(--tilt));
-  transition: box-shadow 180ms ease, translate 180ms ease;
+  transition: box-shadow 180ms ease, translate 180ms ease, border-color 180ms ease;
 }
 
 .set-card:nth-child(3n + 1) {
@@ -624,9 +616,34 @@ p {
   --tilt: -0.4deg;
 }
 
-.set-card:hover {
+/* The whole card is one button, so a click, Enter, or Space books that set. */
+.set-card__hit {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "no price"
+    "name name";
+  column-gap: 0.9rem;
+  row-gap: 0.3rem;
+  width: 100%;
+  padding: 1.05rem 1.15rem 1.2rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.set-card:hover,
+.set-card:focus-within {
   translate: 0 -4px;
   box-shadow: 7px 10px 0 rgba(26, 20, 16, 0.16);
+}
+
+.set-card.is-picked {
+  border-color: var(--accent);
 }
 
 .set-card__no {
@@ -654,8 +671,16 @@ p {
   grid-area: name;
   padding-top: 0.6rem;
   border-top: 1px dotted var(--rule);
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
   line-height: 1.16;
+  letter-spacing: -0.01em;
+}
+
+.set-card:hover .set-card__name,
+.set-card:focus-within .set-card__name {
+  color: var(--accent);
 }
 
 /* ---------- gallery ---------- */

@@ -65,6 +65,9 @@ descriptive alt text, and tap contact actions without horizontal overflow.
       real `<figcaption>` text, not baked into images.
 - [x] Calendar days and time slots are real `<button>`s with `aria-pressed` and
       spoken labels; past and closed days are `disabled`, not hidden.
+- [x] Service cards are real `<button>`s named "Book <set>, <price>" with a
+      visible `:focus-visible` ring, so keyboard and screen-reader visitors get
+      the same click-to-book as a mouse tap.
 - [x] Form problems are announced with `role="alert"` and focus moves to the
       field that needs attention, including the slot group.
 - [x] Decorative star stickers are `aria-hidden` and sit behind the copy; they are
@@ -110,6 +113,18 @@ and send Renee the request without leaving the page or opening an email app.
       by closing time; closed days offer no slots.
 - [x] Nail set selector is built from `services.items` so the menu and the form
       never drift apart.
+- [x] Each service card is a single `<button>` carrying its `services.items[].id`;
+      clicking it (or pressing Enter/Space) records the set, scrolls to `#booking`
+      (instant under `prefers-reduced-motion`), pre-selects that exact
+      `<option value>` in "Choose your set", and moves focus to the form.
+- [x] The chosen set is stated under the dropdown and its card takes an accent
+      border, so the card and the form agree on what was picked.
+- [x] The choice is shareable as `#booking?set=<key>` (aliases in
+      `booking.serviceAliases`, e.g. `gel-x`, and set names resolve too); opening
+      or changing to that hash preselects the same option.
+- [x] Picking from the dropdown updates the selected set without the dropdown
+      being rewritten under the visitor's own edit, and clearing it clears the
+      selection. A plain `#contact` link keeps its native anchor behaviour.
 - [x] Tech notes field captures inspo, length, colour, and anything else.
 - [x] Submit sends `fetch` POST JSON (studio, name, contact, date, dateLabel,
       time, whenLabel, set, price, deposit, notes, payment choice, honeypot,

@@ -99,6 +99,18 @@
     "closedWeekdays": [0, 1],
     "monthsAhead": 6,
     "slotMinutes": 60,
+    "serviceAliases": {
+      "gel": "gel-manicure",
+      "biab": "builder-gel",
+      "builder": "builder-gel",
+      "acrylic": "acrylic-full-set",
+      "gel-x": "gel-x-extensions",
+      "art": "nail-art",
+      "designs": "nail-art",
+      "fill": "fill-removal",
+      "removal": "fill-removal",
+      "soak-off": "fill-removal"
+    },
     "submitLabel": "Send booking request",
     "sentMessage": "Request sent. Renee reads these between appointments and replies with a confirmation.",
     "notConnectedMessage": "Online booking is not switched on yet — text {phone} and Renee will get you on the books.",

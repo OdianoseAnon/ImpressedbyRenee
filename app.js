@@ -12,7 +12,11 @@
 
   var CONTENT_URL = "content/site.json";
   var VERSION = "0.3.0";
-  var state = { data: null, calendar: { year: 0, month: 0, selected: "", time: "" } };
+  var state = {
+    data: null,
+    calendar: { year: 0, month: 0, selected: "", time: "" },
+    booking: { service: "" }
+  };
 
   var DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   var WEEK_DAYS = ["S", "M", "T", "W", "T", "F", "S"];
@@ -366,6 +370,92 @@
     hydrateMedia(host);
   }
 
+  /* ---------- service keys ----------
+     services.items[].id is the canonical key for a set: the index cards pass it
+     through data-service, the "Choose your set" <option value> is built from the
+     same list so the two can never drift, and booking.serviceAliases lets a
+     shared link (#booking?set=gel-x) use a shorthand. */
+
+  function slug(value) {
+    return String(value == null ? "" : value)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  function serviceItems() {
+    return (state.data && state.data.services && state.data.services.items) || [];
+  }
+
+  function serviceByKey(key) {
+    var items = serviceItems();
+    for (var i = 0; i < items.length; i += 1) {
+      if (items[i].id === key) return items[i];
+    }
+    return null;
+  }
+
+  /** Accepts an id, a booking.serviceAliases shorthand, or the set name. */
+  function resolveServiceKey(raw) {
+    var wanted = slug(raw);
+    if (!wanted) return "";
+    var items = serviceItems();
+    var aliases = (state.data && state.data.booking && state.data.booking.serviceAliases) || {};
+    var candidates = [wanted, slug(aliases[wanted] || "")];
+    for (var c = 0; c < candidates.length; c += 1) {
+      if (!candidates[c]) continue;
+      for (var i = 0; i < items.length; i += 1) {
+        if (slug(items[i].id) === candidates[c] || slug(items[i].name) === candidates[c]) {
+          return items[i].id;
+        }
+      }
+    }
+    return "";
+  }
+
+  function updateSetLabel() {
+    var node = document.getElementById("bookSetLabel");
+    if (!node) return;
+    var picked = serviceByKey(state.booking.service);
+    node.textContent = picked
+      ? "Chosen: " + picked.name + " — " + picked.price
+      : "No set chosen yet.";
+  }
+
+  function markSelectedCard() {
+    document.querySelectorAll(".set-card").forEach(function (card) {
+      var on = Boolean(state.booking.service) && card.getAttribute("data-set") === state.booking.service;
+      card.classList.toggle("is-picked", on);
+    });
+  }
+
+  /**
+   * The one place that records the chosen set. A card click, the "Book this set"
+   * button, a shared #booking?set= link, and the dropdown itself all land here;
+   * manual picks pass { syncSelect: false } so the user's own edit is never
+   * rewritten.
+   */
+  function setSelectedService(rawKey, options) {
+    var key = rawKey ? resolveServiceKey(rawKey) : "";
+    if (rawKey && !key) return state.booking.service;
+    state.booking.service = key;
+
+    if (!options || options.syncSelect !== false) {
+      var select = document.getElementById("bookService");
+      if (select) {
+        var known = false;
+        for (var i = 0; i < select.options.length; i += 1) {
+          if (select.options[i].value === key) known = true;
+        }
+        select.value = known ? key : "";
+      }
+    }
+
+    updateSetLabel();
+    markSelectedCard();
+    return key;
+  }
+
   function renderServices(data) {
     var services = data.services || {};
     var host = mount("services");
@@ -378,15 +468,23 @@
           '<li class="set-card" data-set="' +
           esc(item.id) +
           '">' +
+          '<button type="button" class="set-card__hit" data-book-jump data-service="' +
+          esc(item.id) +
+          '" aria-label="Book ' +
+          esc(item.name) +
+          ", " +
+          esc(item.price) +
+          '">' +
           '<span class="set-card__no" aria-hidden="true">' +
           number +
           "</span>" +
-          '<h3 class="set-card__name">' +
+          '<span class="set-card__name">' +
           esc(item.name) +
-          "</h3>" +
+          "</span>" +
           '<span class="set-card__price">' +
           esc(item.price) +
           "</span>" +
+          "</button>" +
           "</li>"
         );
       })
@@ -511,6 +609,7 @@
       options +
       "</select>" +
       "</div>" +
+      '<p class="booking-date" id="bookSetLabel" aria-live="polite">No set chosen yet.</p>' +
       "</fieldset>" +
       '<fieldset class="book-step">' +
       '<legend class="book-step__legend"><span class="book-step__num" aria-hidden="true">04</span>Your details</legend>' +
@@ -565,6 +664,7 @@
 
     initCalendar();
     wireBookingForm(host);
+    setSelectedService(state.booking.service);
   }
 
   /* ---------- calendar ---------- */
@@ -809,6 +909,13 @@
       event.preventDefault();
       handleBookingSubmit(form);
     });
+    var select = form.querySelector("#bookService");
+    if (select) {
+      select.addEventListener("change", function () {
+        /* A manual pick becomes the selected set; the dropdown itself is not rewritten. */
+        setSelectedService(select.value, { syncSelect: false });
+      });
+    }
   }
 
   function setStatus(form, message) {
@@ -1070,20 +1177,115 @@
 
   /* ---------- "Book this set" jump ---------- */
 
-  function bookJump(serviceId) {
-    var target = document.getElementById("contact");
-    var panel = document.getElementById("bookPanel");
-    if (!target) return;
+  /** #booking is the inner wrap of the contact section; #contact stays the fallback. */
+  function bookingAnchor() {
+    return document.getElementById("booking") || document.getElementById("contact");
+  }
 
-    if (serviceId) {
-      var select = document.getElementById("bookService");
-      if (select) select.value = serviceId;
+  /**
+   * scrollToBooking lands the booking wrap under the sticky masthead. Immediate
+   * movement is used on first load (like a native anchor) and whenever
+   * prefers-reduced-motion is set; returns false when no motion is played, so the
+   * one-shot punch and the delayed focus stay in step.
+   */
+  function scrollToBooking(immediate) {
+    var anchor = bookingAnchor();
+    if (!anchor) return false;
+
+    if (immediate || prefersReducedMotion()) {
+      /* The stylesheet sets smooth scrolling, so switch it off for this one jump. */
+      var root = document.documentElement;
+      var previous = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      anchor.scrollIntoView({ block: "start" });
+      root.style.scrollBehavior = previous;
+      return false;
     }
 
-    var reduce = prefersReducedMotion();
-    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
+  }
 
-    if (panel && !reduce) {
+  function safeDecode(value) {
+    try {
+      return decodeURIComponent(value);
+    } catch (error) {
+      return String(value || "");
+    }
+  }
+
+  /** Keeps the chosen set in the address bar so the link can be shared or reloaded. */
+  function writeBookingHash(key) {
+    if (!key) return;
+    var hash = "#booking?set=" + encodeURIComponent(key);
+    if (window.location.hash === hash) return;
+    try {
+      if (window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState(null, "", hash);
+      }
+    } catch (error) {
+      /* file:// and sandboxed previews can refuse history writes; the jump still works. */
+    }
+  }
+
+  /** Reads a shared link such as #booking?set=gel-x (alias) or #booking?set=acrylic-full-set. */
+  function parseBookingHash(hash) {
+    var raw = String(hash || "").replace(/^#/, "");
+    if (!raw) return null;
+    var parts = raw.split("?");
+    var target = slug(parts.shift());
+    if (target !== "booking" && target !== "contact") return null;
+
+    var wanted = "";
+    parts.join("?").split("&").forEach(function (pair) {
+      if (!pair) return;
+      var bits = pair.split("=");
+      var name = safeDecode(bits.shift() || "").toLowerCase();
+      if (name === "set" || name === "service") {
+        wanted = safeDecode(bits.join("=") || "");
+      }
+    });
+
+    return { target: target, service: resolveServiceKey(wanted) };
+  }
+
+  /**
+   * Applies an incoming hash: a plain #contact keeps its native behaviour, while
+   * #booking and #booking?set=<key> preselect the set and scroll to the form.
+   * The first call (page load) lands like a native anchor; later hash changes
+   * scroll the way a click does.
+   */
+  function applyBookingHash(hash, options) {
+    var parsed = parseBookingHash(hash);
+    if (!parsed) return false;
+    if (!parsed.service && parsed.target !== "booking") return false;
+    if (parsed.service) setSelectedService(parsed.service);
+    if (!bookingAnchor()) return false;
+    scrollToBooking(Boolean(options && options.immediate));
+    return true;
+  }
+
+  function wireHashState() {
+    window.addEventListener("hashchange", function () {
+      applyBookingHash(window.location.hash);
+    });
+  }
+
+  /**
+   * Service cards, the About "Book this set" button, and #booking?set= links all
+   * arrive here: record the set, sync the dropdown, scroll to #booking (auto
+   * movement under prefers-reduced-motion), then hand focus to the form.
+   */
+  function bookJump(serviceId) {
+    var panel = document.getElementById("bookPanel");
+    if (!bookingAnchor()) return;
+
+    var key = serviceId ? setSelectedService(serviceId) : "";
+    if (key) writeBookingHash(key);
+
+    var smooth = scrollToBooking();
+
+    if (panel && smooth) {
       panel.classList.remove("is-punching");
       void panel.offsetWidth;
       panel.classList.add("is-punching");
@@ -1097,7 +1299,7 @@
         function () {
           if (typeof panel.focus === "function") panel.focus({ preventScroll: true });
         },
-        reduce ? 0 : 480
+        smooth ? 480 : 0
       );
     }
   }
@@ -1117,10 +1319,15 @@
     get content() {
       return state.data;
     },
+    get selectedService() {
+      return state.booking.service;
+    },
     isPaymentEnabled: function () {
       return Boolean(state.data && state.data.payment && state.data.payment.enabled);
     },
     openCheckout: openCheckout,
+    selectService: setSelectedService,
+    resolveServiceKey: resolveServiceKey,
     bookJump: bookJump,
     slotsForDate: slotsForDate,
     dispatchBooking: dispatchBooking
@@ -1219,6 +1426,7 @@
     renderBooking(data);
     renderFooter(data);
     wireJumps();
+    wireHashState();
   }
 
   function init() {
@@ -1226,6 +1434,7 @@
       .then(function (data) {
         state.data = data;
         renderAll(data);
+        applyBookingHash(window.location.hash, { immediate: true });
       })
       .catch(function (error) {
         renderLoadError(error);
