@@ -40,8 +40,8 @@ photography.
 **As the** site owner, **I can** place real nail photos inside `public/` and map
 them in `content/site.json` without regenerating images.
 
-- [x] `public/` exists in the initial commit with `public/README.md` listing the
-      expected filenames and where each one is used.
+- [x] `public/` exists in the initial commit, with a `public/README.md` kept local
+      (untracked) that lists the expected filenames and where each one is used.
 - [x] Every image slot reads `src` and `alt` from `content/site.json`, plus an
       optional `caption` that only the hero photo and gallery tiles render.
 - [x] A missing photo never shows a broken image: the slot renders a labelled

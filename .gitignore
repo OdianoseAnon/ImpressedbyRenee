@@ -17,5 +17,9 @@ worker/.wrangler/
 worker/.dev.vars
 worker/node_modules/
 
+# Local-only folder READMEs: kept on disk, never published
+public/README.md
+worker/README.md
+
 # Keep user stories tracked in GitHub
 !docs/user-stories.md
