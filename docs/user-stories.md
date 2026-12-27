@@ -1,29 +1,39 @@
 # Impressed by Renee — User Stories
 
-Tracked in Git. Every story below is written for the V1 static release; payment
-processing stays out of scope until V2.
+Tracked in Git. Every story below is written for the static release; payment
+processing stays limited to a hand-off (Stripe Payment Link or serverless
+checkout endpoint) and booking email is relayed by the small Worker in
+`worker/`, so no secret key ever reaches the browser.
 
-Status legend: `[x]` done in V1 · `[ ]` planned
+Status legend: `[x]` done · `[ ]` planned
 
 ---
 
 ## US-01 — Portfolio Demo
 
 **As a** studio owner or agency reviewer, **I can** open a fast static site
-showcasing Impressed by Renee, an About Me section, service pricing, and nail
+showcasing Impressed by Renee, an About Me section, the service menu, and nail
 photography.
 
 - [x] `index.html` loads `styles.css`, `app.js`, and `content/site.json` with no
       build step and no framework.
-- [x] Above-the-fold hero names the studio, states the appointment model, and
-      offers a primary contact action.
-- [x] About section carries Renee's voice plus studio facts (booking route,
-      deposit, reschedule window).
-- [x] Price list shows service tiers with starting prices, durations, and
-      short descriptions.
-- [x] Gallery section renders every entry from `content/site.json`.
-- [x] Page weight stays small: system font stacks, no tracking scripts, no
-      generated imagery.
+- [x] Header keeps the studio name only (no subtitle) and links to exactly Intro,
+      About Me, Services, Gallery, and Contact Us, plus icon-only Instagram,
+      TikTok, and text links.
+- [x] Instagram and TikTok icons open in a new tab with
+      `target="_blank" rel="noopener noreferrer"`.
+- [x] Above-the-fold hero reads "Get your nails done by Renee, we promise you'll
+      be impressed." with "Muncie, IN 47303" and a single "Book this set" action.
+- [x] About Me carries Renee's voice and the second Polaroid photo, captioned
+      "Chair of the Week", with no booking/deposit/reschedule metadata block.
+- [x] Services presents the six salon services (Gel Manicure through Fill /
+      Soak-Off Removal) as taped sticker cards with a starburst price sticker and
+      no extra descriptions or tax note.
+- [x] Gallery renders the `Gallery` heading and the photos from
+      `content/site.json` — no helper subcopy above the grid.
+- [x] There is no Testimonials section, anchor, or nav item anywhere in the site.
+- [x] Page weight stays small: system font stacks, inline SVG icons, no tracking
+      scripts, no generated imagery.
 
 ## US-02 — Photo & Asset Handoff
 
@@ -31,7 +41,7 @@ photography.
 them in `content/site.json` without regenerating images.
 
 - [x] `public/` exists in the initial commit with `public/README.md` listing the
-      expected filenames.
+      expected filenames and where each one is used.
 - [x] Every image slot reads `src`, `alt`, and `caption` from
       `content/site.json`.
 - [x] A missing photo never shows a broken image: the slot renders a labelled
@@ -44,31 +54,89 @@ them in `content/site.json` without regenerating images.
 descriptive alt text, and tap contact actions without horizontal overflow.
 
 - [x] Phone-first grid with a single column under 736 px and `overflow-x: hidden`
-      on the body so rotated trinket cards never cause sideways scroll.
-- [x] Every button and contact row clears a 44–46 px tap target.
+      on the body so rotated sticker cards and seals never cause sideways scroll.
+- [x] Every button, slot chip, calendar day, and contact row clears a 44–46 px
+      tap target.
 - [x] Skip link, landmark elements, ordered heading levels, and visible
       `:focus-visible` rings.
 - [x] Gallery images take their alt text from `content/site.json`; captions are
       real `<figcaption>` text, not baked into images.
-- [x] `prefers-reduced-motion` removes rotations and transitions;
-      `prefers-contrast: more` darkens the rule and body tones.
-- [x] Contact actions are `sms:`, `mailto:`, and `https:` links only — no
-      scripts to tap through.
+- [x] Calendar days and time slots are real `<button>`s with `aria-pressed` and
+      spoken labels; past and closed days are `disabled`, not hidden.
+- [x] Form problems are announced with `role="alert"` and focus moves to the
+      field that needs attention, including the slot group.
+- [x] Decorative stickers, stars, and seals are `aria-hidden` and sit behind the
+      copy; they are hidden on phones where the text needs the whole column.
+- [x] Contact actions are `sms:`, `tel:`, and `https:` links only — no `mailto:`
+      links and no scripts to tap through.
+- [x] `prefers-reduced-motion` removes rotations, transitions, scroll-driven
+      animation, and the booking "punch"; `prefers-contrast: more` darkens the
+      rule and body tones.
 
-## US-04 — Future Payment Hook
+## US-04 — Pay Now Hand-off
 
-**As a** developer, **I can** attach a payment API integration later without
-redesigning the core layout.
+**As the** studio owner, **I can** take a deposit through Stripe without giving
+the static site a backend or a secret key.
 
-- [x] `content/site.json` reserves a `payment` block
-      (`enabled`, `provider`, `checkoutEndpoint`, `currency`, `depositPercent`,
-      `buttonLabel`, `disabledNote`).
-- [x] `app.js` exposes `window.IBR.openCheckout({ serviceId, amount })` and
-      gates it on `payment.enabled`.
-- [x] Service cards render "Book this tier" links while payments are disabled
-      and deposit buttons once `payment.enabled` is `true`.
-- [x] Checkout contract is documented in `README.md`
-      (`POST` → `{ "url": "..." }` redirect) so a provider can be fitted
-      server-side.
-- [x] Disabled state explains the current deposit route in plain language
+- [x] `content/site.json` keeps a `payment` block (`enabled`, `links`,
+      `checkoutEndpoint`, `payNowLabel`, `payArrivalLabel`, `statusNote`,
+      `currency`, `depositPercent`).
+- [x] `app.js` exposes `window.IBR.openCheckout({ serviceId, serviceName,
+      amount, ... })` and gates every redirect on `payment.enabled`.
+- [x] With `enabled: true`, a per-service Stripe Payment Link (`links.<id>`, or
+      `links._default`) redirects the browser after the booking request is
+      dispatched.
+- [x] With a `checkoutEndpoint`, the browser POSTs the request and follows the
+      returned `{ "url": "..." }`, so a Cloudflare Worker can create the Checkout
+      Session with the secret key kept server-side.
+- [x] Disabled or unconfigured states explain the current route in plain words
       instead of showing a dead button.
+
+## US-05 — Booking Calendar, 12-Hour Slots & Background Dispatch
+
+**As a** client, **I can** pick an open day and time, choose my set, leave notes,
+and send Renee the request without leaving the page or opening an email app.
+
+- [x] Contact section renders a month calendar: past days and
+      `booking.closedWeekdays` are disabled, and navigation stops at
+      `booking.monthsAhead`.
+- [x] Every opening time in `content/site.json` and on the page is 12-hour
+      `AM`/`PM`; zero 24-hour times exist in the data, the markup, or the Worker.
+- [x] Choosing a day fills the slot chips from `studio.hours` (`weekdays`,
+      `open`, `close`) at `booking.slotMinutes` each, with the last slot finishing
+      by closing time; closed days offer no slots.
+- [x] Nail set selector is built from `services.items` so the menu and the form
+      never drift apart.
+- [x] Tech notes field captures inspo, length, colour, and anything else.
+- [x] Submit sends `fetch` POST JSON (studio, name, contact, date, dateLabel,
+      time, whenLabel, set, price, deposit, notes, payment choice, honeypot,
+      timestamp) to `booking.formEndpoint` in the background.
+- [x] No `mailto:` or Outlook deep link exists anywhere: `safeHref` no longer
+      accepts `mailto:`, the old email-draft fallback button is gone, and the
+      contact card offers text, call, and Instagram instead.
+- [x] `worker/src/index.js` validates the payload, requires a 12-hour `time`,
+      drops honeypot hits, and relays the request through Resend to `MAIL_TO`
+      (test recipient `ymmsw1@gmail.com`) with `RESEND_API_KEY` kept as a Worker
+      secret.
+- [x] With no endpoint configured the form explains that online booking is off
+      and points at the studio phone number; failures do the same instead of
+      silently losing the request.
+
+## US-06 — Stickers & Scroll Motion
+
+**As a** visitor, **I can** see Polaroid frames, sticker service cards, scattered
+trinket stars, and the booking panel move with the scroll without the page ever
+feeling busy.
+
+- [x] `animation-timeline: view()` lifts photo cards, gallery tiles, and sticker
+      cards into place as they enter the viewport.
+- [x] Starburst price stickers and seals pop in with the same `view()` timeline,
+      and every section carries its own scatter of drifting trinkets plus a
+      twinkling star beside the heading.
+- [x] `animation-timeline: scroll(root block)` drives the top progress bar.
+- [x] Every scroll animation sits inside `@supports (animation-timeline: …)` and
+      `prefers-reduced-motion: no-preference`, so unsupported browsers and
+      reduced-motion visitors get the identical layout with no motion.
+- [x] Tilt and sticker angles come from `--tilt` and `--rot` custom properties so
+      the animated rest state matches the static rotation exactly (no jump at the
+      end of the range).

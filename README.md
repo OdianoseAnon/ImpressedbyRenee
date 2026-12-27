@@ -1,14 +1,16 @@
 # Impressed by Renee
 
 Static marketing and portfolio site for **Impressed by Renee**, a by-appointment nail
-studio. The build is a plain HTML/CSS/JS bundle with all studio copy, service tiers,
-pricing, and gallery metadata loaded from `content/site.json`, so a future CMS or
-payment API can be attached without rewriting the page markup.
+studio. The build is a plain HTML/CSS/JS bundle with all studio copy, the service menu,
+gallery metadata, opening hours, and booking rules loaded from `content/site.json`, so a
+future CMS or payment API can be attached without rewriting the page markup.
 
 - No build step, no framework, no bundler.
 - No generated imagery: every photo slot points at a real file the owner drops into `public/`.
-- Payment processing is intentionally out of scope for V1; a reserved hook lives in
-  `content/site.json` and `app.js`.
+- Booking is a calendar + time-slot request form that POSTs to a tiny Cloudflare Worker
+  (`worker/`) which relays the request to the studio inbox. Nothing opens a mail client,
+  and no secret key lives in the browser.
+- "Pay now" hands off to Stripe (Payment Links or a serverless checkout endpoint).
 
 ## Repository layout
 
@@ -21,6 +23,7 @@ impressedbyrenee/
   app.js
   content/site.json
   public/            # owner-supplied photos (see public/README.md)
+  worker/            # Cloudflare Worker booking relay (see worker/README.md)
   docs/user-stories.md
 ```
 
@@ -28,6 +31,8 @@ Locally ignored working notes (present on disk, never committed):
 
 ```text
 docs/prompts/impressed-by-renee-spec.md
+docs/prompts/renee-site-overhaul.md
+docs/prompts/renee-hard-cleanup.md
 docs/reports/decision-log.md
 docs/reports/ethics-and-rights.md
 docs/hosting-guide.md
@@ -52,43 +57,126 @@ Then open <http://localhost:5173>.
 
 Everything a non-technical owner would want to change lives in `content/site.json`:
 
-| Key               | What it controls                                              |
-| ----------------- | ------------------------------------------------------------- |
-| `studio`          | Name, tagline, city, email, phone, Instagram, opening hours   |
-| `hero`            | Headline, sub-headline, buttons, hero photo, sticker labels   |
-| `about`           | About Me copy, facts list, studio photo                       |
-| `services`        | Service tiers, descriptions, prices, durations, tags          |
-| `gallery`         | Gallery items: `src`, `alt`, `caption`, `tags`                |
-| `booking`         | Booking steps, deposit note, contact channels                 |
-| `payment`         | Reserved integration hook (disabled in V1)                    |
+| Key        | What it controls                                                              |
+| ---------- | ----------------------------------------------------------------------------- |
+| `studio`   | Name, city, phone/text numbers, socials (Instagram, TikTok, text), hours       |
+| `hero`     | Headline, city line, "Book this set" button, hero photo                       |
+| `about`    | About Me copy, second Polaroid ("Chair of the Week"), "Book this set" button   |
+| `services` | Sticker cards: six items with `id`, `name`, `price`, `deposit`                 |
+| `gallery`  | The `Gallery` heading plus tiles: `src`, `alt`, `caption`, `tags`              |
+| `booking`  | Contact section: calendar rules, slot length, form endpoint, channels, copy   |
+| `payment`  | Pay Now config: `enabled`, `links`, `checkoutEndpoint`, labels, status note   |
 
 Prices are display strings (for example `"$65"`), so they read exactly the way the
-studio wants to advertise them.
+studio wants to advertise them. `services.items[].deposit` is the numeric deposit
+(USD) that travels with a Pay Now request.
 
-## Payments (reserved for V2)
+`studio.hours` is the single source of truth for opening times, written in 12-hour
+time, and the booking form builds its time slots from it:
 
-`payment.enabled` is `false`. When an integration is chosen, set `enabled: true`,
-fill in `provider` and `checkoutEndpoint`, and the service cards switch from
-"Book this tier" links to deposit buttons wired to `window.IBR.openCheckout`.
+```json
+{ "day": "Tuesday – Thursday", "time": "10 AM – 6 PM",
+  "weekdays": [2, 3, 4], "open": "10:00 AM", "close": "6:00 PM" }
+```
 
-Contract expected from the endpoint:
+- `time` is what the contact card shows visitors.
+- `weekdays` are JavaScript weekday numbers (0 = Sunday) used to match a chosen date.
+- `open` and `close` are 12-hour strings. `booking.slotMinutes` (default 60) sets each
+  slot's length and the last slot always finishes by `close`, so Tuesday offers 10 AM
+  through 5 PM and Saturday 9 AM through 2 PM.
+- A closed row carries `"closed": true` and no open times are offered.
+
+There are no 24-hour times anywhere in the site: `app.js` parses and prints only
+12-hour `AM`/`PM` labels, and the Worker rejects anything else.
+
+## Booking form
+
+The contact section renders five steps: a month calendar (past days and
+`booking.closedWeekdays` disabled, navigation capped at `booking.monthsAhead`),
+time-slot chips for the chosen day, a nail-set selector built from `services.items`,
+name / contact / tech notes, and the Pay Now / Pay on arrival choice.
+
+On submit, `app.js` collects every field and posts it to `booking.formEndpoint`:
+
+```text
+POST <booking.formEndpoint>
+Content-Type: application/json
+{ "studio": "Impressed by Renee", "name": "...", "contact": "...",
+  "date": "2026-12-29", "dateLabel": "Tuesday, December 29, 2026",
+  "time": "2 PM", "whenLabel": "Tuesday, December 29, 2026 at 2 PM",
+  "serviceId": "gel-x-extensions", "serviceName": "Gel-X / Soft Gel Extensions",
+  "servicePrice": "$95", "deposit": 24, "notes": "...",
+  "payMode": "arrival", "paymentLabel": "Pay on arrival",
+  "company": "", "submittedAt": "2026-12-27T18:04:11.000Z" }
+```
+
+Any 2xx answer counts as sent and `booking.sentMessage` appears under the button. The
+site has no `mailto:` link and never opens a mail client. While `booking.formEndpoint`
+is empty the form answers with `booking.notConnectedMessage`; a failed request shows
+`booking.errorMessage`. Both messages point the visitor at text or phone using the
+`{phone}` token, which `app.js` fills from `studio.phoneLabel`. `company` is a
+honeypot: it is hidden from people, and the Worker silently discards a submission when
+a bot fills it.
+
+## Background booking relay (`worker/`)
+
+`worker/src/index.js` is a dependency-free Cloudflare Worker that validates the payload,
+drops honeypot hits, and sends the request through Resend with `RESEND_API_KEY` stored as
+a Worker secret. `worker/wrangler.toml` keeps the plain variables: `MAIL_TO`
+(`ymmsw1@gmail.com` while testing), `MAIL_FROM` (Resend's `onboarding@resend.dev`
+sandbox sender while testing) and `ALLOWED_ORIGIN`. Deploy steps, the production
+recipient swap, and the full request/response contract live in `worker/README.md`.
+
+`booking.notifyEmail` records the test recipient for anyone reading `site.json`; the
+Worker decides where mail actually goes, so a visitor can never choose a recipient.
+
+## Payments (Pay Now)
+
+`payment.enabled` is `false`, so choosing "Pay now with Stripe" still sends the request
+and then shows `payment.statusNote` instead of redirecting. Two routes keep hosting
+static and secret-free:
+
+1. **Payment Links** — set `enabled: true` and paste a Stripe Payment Link per service
+   into `payment.links`, for example
+   `{ "gel-x-extensions": "https://buy.stripe.com/..." }`, with `payment.links._default`
+   as the fallback. `app.js` redirects the browser to that link after the request is
+   dispatched.
+2. **Checkout endpoint** — set `payment.checkoutEndpoint` to a tiny serverless function
+   (for example a Cloudflare Worker) that creates a Checkout Session with the Stripe
+   **secret** key stored as a Worker secret and answers with `{ "url": "..." }`:
 
 ```text
 POST <payment.checkoutEndpoint>
 Content-Type: application/json
-{ "serviceId": "full-set", "serviceName": "Full Set Extensions",
-  "amount": 21, "currency": "USD", "studio": "Impressed by Renee" }
+{ "serviceId": "gel-x-extensions", "serviceName": "Gel-X / Soft Gel Extensions",
+  "amount": 24, "currency": "USD", "studio": "Impressed by Renee",
+  "date": "2026-12-29", "time": "2 PM", "name": "...", "contact": "..." }
 
-200 OK -> { "url": "https://provider.example/checkout/session/abc123" }
+200 OK -> { "url": "https://checkout.stripe.com/c/pay/cs_..." }
 ```
 
-`app.js` redirects the browser to the returned `url`; any failure surfaces as a
-toast instead of a broken button. Nothing else on the page needs to change.
+Failures surface as a toast, never a dead button. Stripe secret keys (`sk_live_…`) never
+belong in `content/site.json`, `app.js`, or any file in this repo; `.gitignore` already
+blocks `.env`, `.env.*`, and `*.local`. Amounts are created server-side (or fixed inside
+a Payment Link) so a visitor cannot edit the price in the page.
+
+## Motion and stickers
+
+Taped Polaroid photo cards, service sticker cards with starburst price stickers, gallery
+tiles, and the booking panel animate in with `animation-timeline: view()`. Sticker stars,
+petals, and moons are scattered through every section, drift on `view()`, and the section
+headings carry a twinkling star; the top progress bar uses
+`animation-timeline: scroll(root block)`. Everything sits inside
+`@supports (animation-timeline: …)` plus `prefers-reduced-motion: no-preference`, so older
+browsers and reduced-motion visitors get the same layout with no motion. Clicking
+"Book this set" scrolls to the booking panel, pre-selects the set, and plays a one-shot
+"punch" animation before moving focus to the form.
 
 ## Deploying
 
-The site is plain static files and publishes to GitHub Pages or Cloudflare Pages
-with no build command. See `docs/hosting-guide.md` (kept local to your machine) for
+The site is plain static files and publishes to GitHub Pages or Cloudflare Pages with no
+build command. The booking form additionally needs the Worker deployed and its URL stored
+in `booking.formEndpoint`. See `docs/hosting-guide.md` (kept local to your machine) for
 the manual runbook, including the `impressedbyrenee.com` DNS steps.
 
 ## Image rights
@@ -101,4 +189,6 @@ are properly licensed. Details live in `docs/reports/ethics-and-rights.md`.
 Tags follow `v<MAJOR>.<MINOR>.<PATCH>`:
 
 - `v0.1.0-demo` — Red Elephant Digital Media preview build.
+- `v0.2.0` — Polaroid overhaul: trimmed hero and About Me, sticker service cards, richer
+  palette, scroll-driven motion, 12-hour booking slots, and the background email relay.
 - `v1.0.0` — static launch.

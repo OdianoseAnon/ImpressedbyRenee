@@ -7,23 +7,24 @@
     <meta
       name="description"
       id="metaDescription"
-      content="Hand-painted custom nail sets, structured gel, and press-ons by Renee. By appointment only."
+      content="Get your nails done by Renee — custom nail sets, gel, acrylics, and hand-painted art in Muncie, IN 47303. Book online."
     />
-    <meta name="theme-color" content="#f5eddf" />
+    <meta name="theme-color" content="#f7eddc" />
     <meta property="og:title" content="Impressed by Renee — Nail Studio" />
     <meta
       property="og:description"
-      content="Hand-painted custom nail sets, structured gel, and press-ons by Renee. By appointment only."
+      content="Get your nails done by Renee — custom nail sets, gel, acrylics, and hand-painted art in Muncie, IN 47303. Book online."
     />
     <meta property="og:type" content="website" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f5eddf'/%3E%3Crect x='4' y='4' width='56' height='56' rx='9' fill='none' stroke='%231d1712' stroke-width='3' stroke-dasharray='7 5'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' font-weight='700' text-anchor='middle' fill='%231d1712'%3ER%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f7eddc'/%3E%3Crect x='4' y='4' width='56' height='56' rx='9' fill='none' stroke='%231a1410' stroke-width='3' stroke-dasharray='7 5'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' font-weight='700' text-anchor='middle' fill='%231a1410'%3ER%3C/text%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
 
     <header class="masthead">
       <div class="wrap masthead__inner">
@@ -31,15 +32,16 @@
           <span class="masthead__initial" data-bind="initial" aria-hidden="true">R</span>
           <span class="masthead__text">
             <span class="masthead__name" data-bind="studioName">Impressed by Renee</span>
-            <span class="masthead__sub" data-bind="studioTagline">Nail studio, by appointment</span>
           </span>
         </a>
         <nav class="masthead__nav" aria-label="Site sections">
-          <a href="#about">About</a>
-          <a href="#services">Prices</a>
+          <a href="#top">Intro</a>
+          <a href="#about">About Me</a>
+          <a href="#services">Services</a>
           <a href="#gallery">Gallery</a>
-          <a href="#booking">Book</a>
+          <a href="#contact">Contact Us</a>
         </nav>
+        <div class="masthead__social" data-mount="navSocial"></div>
       </div>
     </header>
 
@@ -48,19 +50,19 @@
         <div class="wrap" data-mount="hero"></div>
       </section>
 
-      <section class="about" id="about" aria-label="About the studio">
+      <section class="about" id="about" aria-label="About Me">
         <div class="wrap" data-mount="about"></div>
       </section>
 
-      <section class="services" id="services" aria-label="Services and pricing">
+      <section class="services" id="services" aria-label="Services">
         <div class="wrap" data-mount="services"></div>
       </section>
 
-      <section class="gallery" id="gallery" aria-label="Photo gallery">
+      <section class="gallery" id="gallery" aria-label="Gallery">
         <div class="wrap" data-mount="gallery"></div>
       </section>
 
-      <section class="booking" id="booking" aria-label="Booking and contact">
+      <section class="contact" id="contact" aria-label="Contact Us and booking">
         <div class="wrap" data-mount="booking"></div>
       </section>
     </main>
@@ -74,8 +76,9 @@
     <noscript>
       <div class="wrap noscript">
         <p>
-          This site reads its price list and gallery from <code>content/site.json</code>, which
-          needs JavaScript switched on. To book in the meantime, reach the studio directly.
+          This site reads its service list, gallery, open times, and booking calendar from
+          <code>content/site.json</code>, which needs JavaScript switched on. To book in the
+          meantime, reach the studio directly.
         </p>
       </div>
     </noscript>

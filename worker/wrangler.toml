@@ -1,0 +1,23 @@
+# Cloudflare Worker that relays booking requests to the studio inbox.
+# Deploy:  cd worker && npx wrangler deploy
+# Secret:  npx wrangler secret put RESEND_API_KEY
+# Then paste the printed https://...workers.dev URL into
+# content/site.json -> booking.formEndpoint.
+#
+# Never put RESEND_API_KEY (or any other secret) in this file.
+
+name = "impressedbyrenee-booking"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# Comma-separated origins allowed to POST here, or "*" while testing.
+ALLOWED_ORIGIN = "https://impressedbyrenee.com,https://odianoseanon.github.io"
+# Test recipient. Swap for the studio inbox once the domain and sender are verified.
+MAIL_TO = "ymmsw1@gmail.com"
+# Resend sandbox sender. It only delivers to the Resend account owner's own
+# address, which matches MAIL_TO while testing. Replace with a sender on the
+# verified domain (for example "Impressed by Renee <bookings@impressedbyrenee.com>")
+# before going live.
+MAIL_FROM = "Impressed by Renee <onboarding@resend.dev>"
